@@ -1,0 +1,361 @@
+package com.example.alwaysopen.ui.client
+
+import android.graphics.BitmapFactory
+import android.util.Base64
+import androidx.compose.animation.*
+import androidx.compose.animation.core.*
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
+import com.example.alwaysopen.R
+import java.util.Locale
+
+data class Store(
+    val id: String,
+    val name: String,
+    val category: String,
+    val address: String,
+    val logoUrl: String? = null,
+    val isAlwaysOpen: Boolean = true,
+    val phone: String = "",
+    val likes: Int = 0,
+    val dislikes: Int = 0
+) {
+    val rating: Float
+        get() = ((likes + 1).toFloat() / (likes + dislikes + 1).toFloat()) * 5f
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ClientHomeScreen(
+    stores: List<Store>,
+    state: com.example.alwaysopen.ui.auth.SignInState,
+    onSignOut: () -> Unit,
+    onRefresh: () -> Unit,
+    onStoreClick: (Store) -> Unit,
+    onMessagesClick: () -> Unit,
+    onOrdersClick: () -> Unit
+) {
+    val activeOrdersCount = state.orders.count { it.status != "DELIVERED" && it.status != "CANCELLED" }
+
+    Scaffold(
+        containerColor = Color.White
+    ) { padding ->
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+        ) {
+            item {
+                Box(modifier = Modifier.fillMaxWidth().height(300.dp)) {
+                    AsyncImage(
+                        model = "https://images.unsplash.com/photo-1513104890138-7c749659a591?q=80&w=2070&auto=format&fit=crop",
+                        contentDescription = null,
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Crop
+                    )
+                    Box(modifier = Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.6f)))))
+                    
+                    Column(
+                        modifier = Modifier.align(Alignment.BottomStart).padding(24.dp),
+                        horizontalAlignment = Alignment.Start
+                    ) {
+                        Text(
+                            "Siempre Abierto\nPara Ti",
+                            color = Color.White,
+                            style = MaterialTheme.typography.headlineLarge,
+                            fontWeight = FontWeight.Black,
+                            lineHeight = 36.sp
+                        )
+                        Text(
+                            "Tus tiendas favoritas en un solo lugar",
+                            color = Color.White.copy(alpha = 0.8f),
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
+                }
+            }
+
+            item {
+                Column(
+                    modifier = Modifier
+                        .offset(y = (-20).dp)
+                        .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
+                        .background(Color.White)
+                        .padding(horizontal = 24.dp, vertical = 16.dp)
+                ) {
+                    val favoriteStores = stores.filter { state.favoriteStoreIds.contains(it.id) }
+                    if (favoriteStores.isNotEmpty()) {
+                        Text("Mis Favoritos", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.primary)
+                        Spacer(modifier = Modifier.height(12.dp))
+                        LazyRow(
+                            horizontalArrangement = Arrangement.spacedBy(16.dp),
+                            contentPadding = PaddingValues(bottom = 24.dp)
+                        ) {
+                            items(favoriteStores) { store ->
+                                FavoriteStoreCircle(store, onClick = { onStoreClick(store) })
+                            }
+                        }
+                    }
+
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(20.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                    ) {
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Default.Payments, null, tint = MaterialTheme.colorScheme.primary)
+                                Spacer(modifier = Modifier.width(12.dp))
+                                Text("Paga al recibir tu pedido", fontWeight = FontWeight.Bold)
+                            }
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceEvenly
+                            ) {
+                                PaymentMethodChip("Efectivo", Icons.Default.Money)
+                                PaymentMethodChip("Nequi/Daviplata/Llave", Icons.Default.Smartphone)
+                                PaymentMethodChip("Datáfono", Icons.Default.CreditCard)
+                            }
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(24.dp))
+
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        BrandActionButton(
+                            title = "A DOMICILIO",
+                            icon = Icons.Default.DeliveryDining,
+                            modifier = Modifier.weight(1f),
+                            onClick = {}
+                        )
+                        BrandActionButton(
+                            title = "MIS PEDIDOS",
+                            icon = Icons.Default.ReceiptLong,
+                            modifier = Modifier.weight(1f),
+                            onClick = onOrdersClick,
+                            badgeCount = activeOrdersCount
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(32.dp))
+                    
+                    Text("Explora Tiendas Cercanas", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                    Spacer(modifier = Modifier.height(16.dp))
+                }
+            }
+
+            items(stores) { store ->
+                ModernStoreCard(store = store, onClick = { onStoreClick(store) })
+            }
+            
+            item { Spacer(modifier = Modifier.height(32.dp)) }
+        }
+    }
+}
+
+@Composable
+fun FavoriteStoreCircle(store: Store, onClick: () -> Unit) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier.clickable { onClick() }.width(70.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(60.dp)
+                .clip(CircleShape)
+                .border(2.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.2f), CircleShape)
+                .background(Color.White),
+            contentAlignment = Alignment.Center
+        ) {
+            val bitmap = remember(store.logoUrl) {
+                try {
+                    val url = store.logoUrl
+                    if (url != null && url.startsWith("data:image")) {
+                        val data = url.substringAfter(",")
+                        val bytes = Base64.decode(data, Base64.DEFAULT)
+                        BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                    } else null
+                } catch (e: Exception) { null }
+            }
+
+            if (bitmap != null) {
+                Image(bitmap = bitmap.asImageBitmap(), contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            } else if (!store.logoUrl.isNullOrBlank()) {
+                AsyncImage(
+                    model = store.logoUrl,
+                    contentDescription = null,
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Crop
+                )
+            } else {
+                Text(store.name.take(1).uppercase(), fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.primary)
+            }
+        }
+        Spacer(modifier = Modifier.height(4.dp))
+        Text(
+            text = store.name,
+            style = MaterialTheme.typography.labelSmall,
+            maxLines = 1,
+            textAlign = TextAlign.Center,
+            fontWeight = FontWeight.Bold,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+        )
+    }
+}
+
+@Composable
+fun PaymentMethodChip(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(icon, null, modifier = Modifier.size(14.dp), tint = Color.Gray)
+        Spacer(modifier = Modifier.width(4.dp))
+        Text(label, style = MaterialTheme.typography.labelSmall, color = Color.Gray)
+    }
+}
+
+@Composable
+fun BrandActionButton(title: String, icon: androidx.compose.ui.graphics.vector.ImageVector, modifier: Modifier, onClick: () -> Unit, badgeCount: Int = 0) {
+    Card(
+        modifier = modifier.height(90.dp).clickable { onClick() },
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primary)
+    ) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            Column(
+                modifier = Modifier.fillMaxSize().padding(12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center
+            ) {
+                Icon(icon, null, tint = Color.White, modifier = Modifier.size(28.dp))
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(title, color = Color.White, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center)
+            }
+            
+            if (badgeCount > 0) {
+                Surface(
+                    color = Color.Red,
+                    shape = CircleShape,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(8.dp)
+                        .size(20.dp),
+                    border = BorderStroke(1.dp, Color.White)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Text(
+                            text = badgeCount.toString(),
+                            color = Color.White,
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun ModernStoreCard(store: Store, onClick: () -> Unit) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 24.dp, vertical = 8.dp)
+            .clickable { onClick() },
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        border = BorderStroke(0.5.dp, Color.LightGray.copy(alpha = 0.5f))
+    ) {
+        Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            val bitmap = remember(store.logoUrl) {
+                try {
+                    val url = store.logoUrl
+                    if (url != null && url.startsWith("data:image")) {
+                        val data = url.substringAfter(",")
+                        val bytes = Base64.decode(data, Base64.DEFAULT)
+                        BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                    } else null
+                } catch (e: Exception) { null }
+            }
+
+            if (bitmap != null) {
+                Image(bitmap = bitmap.asImageBitmap(), contentDescription = null, modifier = Modifier.size(65.dp).clip(RoundedCornerShape(12.dp)), contentScale = ContentScale.Crop)
+            } else if (!store.logoUrl.isNullOrBlank()) {
+                AsyncImage(
+                    model = store.logoUrl,
+                    contentDescription = null,
+                    modifier = Modifier.size(65.dp).clip(RoundedCornerShape(12.dp)),
+                    contentScale = ContentScale.Crop
+                )
+            } else {
+                Box(
+                    modifier = Modifier
+                        .size(65.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = store.name.take(2).uppercase(),
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.width(16.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(store.name, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+                
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Default.Star, null, tint = Color(0xFFFFB300), modifier = Modifier.size(14.dp))
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        text = String.format(Locale.getDefault(), "%.1f", store.rating),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = " (${store.likes + store.dislikes})",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = Color.Gray
+                    )
+                }
+
+                Text(store.category, color = Color.Gray, style = MaterialTheme.typography.bodySmall)
+                if (store.address.isNotBlank()) {
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
+                        Icon(Icons.Default.LocationOn, null, modifier = Modifier.size(12.dp), tint = Color.LightGray)
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(store.address, color = Color.LightGray, style = MaterialTheme.typography.labelSmall)
+                    }
+                }
+            }
+            Icon(Icons.Default.ChevronRight, null, tint = Color.LightGray)
+        }
+    }
+}

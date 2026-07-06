@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "426383123894",
+    "project_id": "alwaysopen-49a43",
+    "storage_bucket": "alwaysopen-49a43.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:426383123894:android:a2e04ae19a63a051d70d17",
+        "android_client_info": {
+          "package_name": "com.example.alwaysopen"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAeVOlyLyiv1MDUiJ3e7_hMKjDXvWi83S8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
