@@ -54,6 +54,9 @@ import coil.request.ImageRequest
 import com.example.alwaysopen.ui.theme.AlwaysOpenTheme
 import com.example.alwaysopen.ui.theme.PrimaryRed
 import com.example.alwaysopen.ui.theme.AccentYellow
+import com.example.alwaysopen.util.AdManager
+import com.example.alwaysopen.util.findActivity
+import android.app.Activity
 
 data class Product(
     val id: String,
@@ -85,12 +88,14 @@ fun ProductManagementScreen(
     var showAddDialog by remember { mutableStateOf(false) }
     var productToEdit by remember { mutableStateOf<Product?>(null) }
     var isSaving by remember { mutableStateOf(false) }
+    val context = LocalContext.current
 
     LaunchedEffect(state.isUploading) {
         if (!state.isUploading && isSaving) {
             showAddDialog = false
             productToEdit = null
             isSaving = false
+            context.findActivity()?.let { AdManager.showInterstitial(it) {} }
         }
     }
 
@@ -110,6 +115,19 @@ fun ProductManagementScreen(
                             style = MaterialTheme.typography.labelMedium, 
                             color = com.example.alwaysopen.ui.theme.NeutralGrey
                         )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Surface(
+                            color = Color.Gray,
+                            shape = RoundedCornerShape(4.dp)
+                        ) {
+                            Text(
+                                "VERSIÓN FREE",
+                                fontSize = 8.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White,
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                            )
+                        }
                     }
                 },
                 actions = { },

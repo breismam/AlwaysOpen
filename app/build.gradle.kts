@@ -21,7 +21,8 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -62,6 +63,7 @@ dependencies {
     // Maps & UI
     implementation(libs.google.maps)
     implementation(libs.play.services.auth)
+    implementation(libs.play.services.ads)
     implementation(libs.coil.compose)
 
     // Room

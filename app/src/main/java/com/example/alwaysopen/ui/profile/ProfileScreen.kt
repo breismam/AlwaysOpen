@@ -169,6 +169,22 @@ fun ProfileScreen(
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold
             )
+            
+            // BADGE VERSIÓN FREE
+            Surface(
+                color = Color.Gray,
+                shape = RoundedCornerShape(4.dp),
+                modifier = Modifier.padding(vertical = 4.dp)
+            ) {
+                Text(
+                    "VERSIÓN FREE",
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White,
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                )
+            }
+
             Text(
                 text = if (state.selectedRole == UserRole.SELLER) "Administrador de Tienda" else "Cliente AlwaysOpen",
                 style = MaterialTheme.typography.bodySmall,

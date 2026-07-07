@@ -57,12 +57,15 @@ import com.example.alwaysopen.ui.seller.SellerRegistrationScreen
 import com.example.alwaysopen.ui.theme.AlwaysOpenTheme
 import com.example.alwaysopen.ui.chat.ChatListScreen
 import com.example.alwaysopen.ui.chat.ChatScreen
-import com.example.alwaysopen.ui.auth.TermsAcceptanceScreen
 import com.example.alwaysopen.ui.settings.SettingsScreen
 import com.example.alwaysopen.ui.profile.ProfileScreen
 import androidx.compose.material.icons.automirrored.filled.Chat
 import com.example.alwaysopen.ui.auth.Message
 import com.example.alwaysopen.ui.theme.PrimaryRed
+import com.example.alwaysopen.ui.auth.TermsAcceptanceScreen
+import com.example.alwaysopen.util.AdManager
+import com.example.alwaysopen.ui.components.AdBanner
+import com.google.android.gms.ads.MobileAds
 import com.google.android.gms.auth.api.identity.Identity
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -79,6 +82,10 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         
+        // Initialize AdMob
+        MobileAds.initialize(this) {}
+        AdManager.loadInterstitial(this)
+
         // Request permissions immediately
         val permissions = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
             arrayOf(
@@ -261,53 +268,58 @@ class MainActivity : ComponentActivity() {
                             var currentBottomTab by remember { mutableStateOf("home") }
                             Scaffold(
                                 bottomBar = {
-                                    NavigationBar(
-                                        containerColor = Color.White,
-                                        tonalElevation = 8.dp
-                                    ) {
-                                        val items = if (state.selectedRole == UserRole.SELLER) {
-                                            listOf(
-                                                Triple("home", "Tienda", Icons.Default.Storefront),
-                                                Triple("chat_list", "Chats", Icons.AutoMirrored.Filled.Chat),
-                                                Triple("cart", "Pedidos", Icons.Default.Receipt),
-                                                Triple("profile", "Perfil", Icons.Default.Person)
-                                            )
-                                        } else {
-                                            listOf(
-                                                Triple("home", "Inicio", Icons.Default.Home),
-                                                Triple("chat_list", "Mensajes", Icons.AutoMirrored.Filled.Chat),
-                                                Triple("cart", "Carrito", Icons.Default.ShoppingBag),
-                                                Triple("profile", "Perfil", Icons.Default.Person)
-                                            )
-                                        }
-                                        items.forEach { (tab, label, icon) ->
-                                            val hasUnreadMessages = tab == "chat_list" && state.messages.any { 
-                                                it.receiverId == state.userData?.userId && !it.isRead 
-                                            }
-                                            
-                                            NavigationBarItem(
-                                                selected = currentBottomTab == tab,
-                                                onClick = { currentBottomTab = tab },
-                                                icon = { 
-                                                    BadgedBox(
-                                                        badge = {
-                                                            if (hasUnreadMessages) {
-                                                                Badge { Text("") }
-                                                            }
-                                                        }
-                                                    ) {
-                                                        Icon(icon, contentDescription = label)
-                                                    }
-                                                },
-                                                label = { Text(label, style = MaterialTheme.typography.labelSmall) },
-                                                colors = NavigationBarItemDefaults.colors(
-                                                    selectedIconColor = PrimaryRed,
-                                                    selectedTextColor = PrimaryRed,
-                                                    unselectedIconColor = Color.Gray,
-                                                    unselectedTextColor = Color.Gray,
-                                                    indicatorColor = Color.Transparent
+                                    Column {
+                                        // AD BANNER Integration
+                                        AdBanner(modifier = Modifier.fillMaxWidth().background(Color.White))
+                                        
+                                        NavigationBar(
+                                            containerColor = Color.White,
+                                            tonalElevation = 8.dp
+                                        ) {
+                                            val items = if (state.selectedRole == UserRole.SELLER) {
+                                                listOf(
+                                                    Triple("home", "Tienda", Icons.Default.Storefront),
+                                                    Triple("chat_list", "Chats", Icons.AutoMirrored.Filled.Chat),
+                                                    Triple("cart", "Pedidos", Icons.Default.Receipt),
+                                                    Triple("profile", "Perfil", Icons.Default.Person)
                                                 )
-                                            )
+                                            } else {
+                                                listOf(
+                                                    Triple("home", "Inicio", Icons.Default.Home),
+                                                    Triple("chat_list", "Mensajes", Icons.AutoMirrored.Filled.Chat),
+                                                    Triple("cart", "Carrito", Icons.Default.ShoppingBag),
+                                                    Triple("profile", "Perfil", Icons.Default.Person)
+                                                )
+                                            }
+                                            items.forEach { (tab, label, icon) ->
+                                                val hasUnreadMessages = tab == "chat_list" && state.messages.any { 
+                                                    it.receiverId == state.userData?.userId && !it.isRead 
+                                                }
+                                                
+                                                NavigationBarItem(
+                                                    selected = currentBottomTab == tab,
+                                                    onClick = { currentBottomTab = tab },
+                                                    icon = { 
+                                                        BadgedBox(
+                                                            badge = {
+                                                                if (hasUnreadMessages) {
+                                                                    Badge { Text("") }
+                                                                }
+                                                            }
+                                                        ) {
+                                                            Icon(icon, contentDescription = label)
+                                                        }
+                                                    },
+                                                    label = { Text(label, style = MaterialTheme.typography.labelSmall) },
+                                                    colors = NavigationBarItemDefaults.colors(
+                                                        selectedIconColor = PrimaryRed,
+                                                        selectedTextColor = PrimaryRed,
+                                                        unselectedIconColor = Color.Gray,
+                                                        unselectedTextColor = Color.Gray,
+                                                        indicatorColor = Color.Transparent
+                                                    )
+                                                )
+                                            }
                                         }
                                     }
                                 }
@@ -361,7 +373,7 @@ class MainActivity : ComponentActivity() {
                                                         viewModel.signOut(googleAuthUiClient)
                                                         navController.navigate("login") { popUpTo(0) { inclusive = true } }
                                                     },
-                                                    onSyncBackup = { viewModel.wipeAllDataForTesting() },
+                                                    onSyncBackup = { viewModel.syncBackup() },
                                                     onEditProfile = { navController.navigate("seller_registration") },
                                                     onUpdateProfilePicture = { uri -> viewModel.updateProfilePicture(uri) },
                                                     onOrdersClick = { navController.navigate("order_history") },
@@ -411,7 +423,7 @@ class MainActivity : ComponentActivity() {
                                                         viewModel.signOut(googleAuthUiClient)
                                                         navController.navigate("login") { popUpTo(0) { inclusive = true } }
                                                     },
-                                                    onSyncBackup = { viewModel.wipeAllDataForTesting() },
+                                                    onSyncBackup = { viewModel.syncBackup() },
                                                     onEditProfile = {
                                                         if (state.selectedRole == UserRole.SELLER) {
                                                             navController.navigate("seller_registration")

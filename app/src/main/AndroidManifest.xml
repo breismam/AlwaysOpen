@@ -14,7 +14,8 @@
 
     <application
         android:name=".AlwaysOpenApp"
-        android:allowBackup="true"
+        android:allowBackup="false"
+        tools:replace="android:allowBackup"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
@@ -26,6 +27,12 @@
         android:usesCleartextTraffic="true"
         android:requestLegacyExternalStorage="true"
         android:theme="@style/Theme.AlwaysOpen">
+
+        <!-- ADMOB APP ID (AlwaysOpen Bogotá) -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="ca-app-pub-5571734787623954~5174146066" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true"

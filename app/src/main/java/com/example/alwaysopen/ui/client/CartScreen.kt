@@ -32,6 +32,9 @@ import coil.compose.AsyncImage
 import com.example.alwaysopen.ui.auth.SignInState
 import com.example.alwaysopen.ui.theme.PrimaryRed
 import com.example.alwaysopen.ui.theme.AccentYellow
+import com.example.alwaysopen.util.AdManager
+import com.example.alwaysopen.util.findActivity
+import androidx.compose.ui.platform.LocalContext
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -42,6 +45,7 @@ fun CartScreen(
     onOrderClick: (String) -> Unit
 ) {
     val cartItems = state.cart.values.toList()
+    val context = LocalContext.current
     
     val total = cartItems.sumOf { it.product.price * it.quantity }
     var orderSuccess by remember { mutableStateOf(false) }
@@ -87,6 +91,8 @@ fun CartScreen(
                             onClick = { 
                                 onOrderClick(selectedPayment)
                                 orderSuccess = true
+                                // Interstitial after placing order
+                                context.findActivity()?.let { AdManager.showInterstitial(it) {} }
                             },
                             modifier = Modifier.fillMaxWidth().height(60.dp),
                             shape = RoundedCornerShape(20.dp),
