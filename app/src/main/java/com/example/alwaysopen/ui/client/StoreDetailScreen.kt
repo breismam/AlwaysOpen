@@ -19,6 +19,8 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.ShoppingCart
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.*
 import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
 import androidx.compose.runtime.*
@@ -31,6 +33,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
@@ -52,17 +55,20 @@ fun StoreDetailScreen(
     onCartClick: () -> Unit,
     onToggleFavorite: () -> Unit = {}
 ) {
+    var searchQuery by remember { mutableStateOf("") }
+    
     val categories = remember(products) {
         val distinct = products.map { it.category }.distinct().sorted()
         if (distinct.isEmpty()) listOf("Menú") else listOf("Todos") + distinct
     }
     var selectedCategory by remember { mutableStateOf(categories.first()) }
     
-    val filteredProducts = remember(products, selectedCategory) {
-        if (selectedCategory == "Todos" || selectedCategory == "Menú") {
-            products.filter { it.isAvailable }
-        } else {
-            products.filter { it.isAvailable && it.category == selectedCategory }
+    val filteredProducts = remember(products, selectedCategory, searchQuery) {
+        val query = searchQuery.trim().lowercase()
+        products.filter { product ->
+            val matchesCategory = if (selectedCategory == "Todos" || selectedCategory == "Menú") true else product.category == selectedCategory
+            val matchesSearch = if (query.isBlank()) true else product.name.lowercase().contains(query)
+            product.isAvailable && matchesCategory && matchesSearch
         }
     }
 
@@ -84,6 +90,7 @@ fun StoreDetailScreen(
         }
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding).background(Color(0xFFF8F9FA))) {
+            // Header with Large Image
             Box(modifier = Modifier.fillMaxWidth().height(200.dp)) {
                 val bitmap = remember(store.logoUrl) {
                     try {
@@ -148,6 +155,38 @@ fun StoreDetailScreen(
                 }
             }
 
+            // Search Bar inside Store
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                color = Color.White,
+                shadowElevation = 1.dp
+            ) {
+                OutlinedTextField(
+                    value = searchQuery,
+                    onValueChange = { searchQuery = it },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    placeholder = { Text("Buscar en esta tienda...", color = Color.Gray) },
+                    leadingIcon = { Icon(Icons.Default.Search, null, tint = MaterialTheme.colorScheme.primary) },
+                    trailingIcon = {
+                        if (searchQuery.isNotEmpty()) {
+                            IconButton(onClick = { searchQuery = "" }) {
+                                Icon(Icons.Default.Close, null, tint = Color.Gray)
+                            }
+                        }
+                    },
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = MaterialTheme.colorScheme.primary,
+                        unfocusedBorderColor = Color.LightGray.copy(alpha = 0.5f),
+                        cursorColor = MaterialTheme.colorScheme.primary
+                    ),
+                    shape = RoundedCornerShape(12.dp),
+                    singleLine = true
+                )
+            }
+
+            // Category Tabs
             if (categories.size > 1) {
                 ScrollableTabRow(
                     selectedTabIndex = categories.indexOf(selectedCategory),
@@ -184,7 +223,19 @@ fun StoreDetailScreen(
                 SkeletonProductGrid()
             } else if (filteredProducts.isEmpty()) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text("No hay productos disponibles en esta categoría", color = Color.Gray)
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(
+                            text = if (searchQuery.isNotBlank()) "No hay productos que coincidan con \"$searchQuery\"" else "No hay productos disponibles en esta categoría",
+                            color = Color.Gray,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.padding(24.dp)
+                        )
+                        if (searchQuery.isNotBlank()) {
+                            TextButton(onClick = { searchQuery = "" }) {
+                                Text("Ver todos los productos", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    }
                 }
             } else {
                 LazyVerticalGrid(

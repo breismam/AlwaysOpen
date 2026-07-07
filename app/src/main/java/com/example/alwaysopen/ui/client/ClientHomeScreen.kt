@@ -61,20 +61,29 @@ fun ClientHomeScreen(
 ) {
     val activeOrdersCount = state.orders.count { it.status != "DELIVERED" && it.status != "CANCELLED" }
     var searchQuery by remember { mutableStateOf("") }
+
+    // Asegurar que los datos estén actualizados al entrar a la pantalla
+    LaunchedEffect(Unit) {
+        onRefresh()
+    }
     
     val filteredStores = remember(stores, searchQuery, state.allGlobalProducts) {
         if (searchQuery.isBlank()) {
             stores
         } else {
+            val query = searchQuery.trim().lowercase()
+            
+            // 1. Buscamos IDs de tiendas que tengan productos que coincidan con la búsqueda
             val matchingProductStoreIds = state.allGlobalProducts
-                .filter { it.name.contains(searchQuery, ignoreCase = true) }
+                .filter { it.name.lowercase().contains(query) && it.isAvailable }
                 .map { it.storeId }
                 .toSet()
 
+            // 2. Filtramos la lista de tiendas
             stores.filter { store ->
-                store.name.contains(searchQuery, ignoreCase = true) ||
-                store.category.contains(searchQuery, ignoreCase = true) ||
-                store.city.contains(searchQuery, ignoreCase = true) ||
+                store.name.lowercase().contains(query) ||
+                store.category.lowercase().contains(query) ||
+                store.city.lowercase().contains(query) ||
                 matchingProductStoreIds.contains(store.id)
             }
         }
@@ -221,7 +230,14 @@ fun ClientHomeScreen(
             if (filteredStores.isEmpty()) {
                 item {
                     Box(modifier = Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
-                        Text("No encontramos tiendas con esos criterios.", color = Color.Gray, textAlign = TextAlign.Center)
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text("No encontramos tiendas con esos criterios.", color = Color.Gray, textAlign = TextAlign.Center)
+                            if (searchQuery.isNotBlank()) {
+                                TextButton(onClick = { searchQuery = "" }) {
+                                    Text("Borrar búsqueda", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                                }
+                            }
+                        }
                     }
                 }
             } else {
