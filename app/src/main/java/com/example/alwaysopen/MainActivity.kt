@@ -322,10 +322,10 @@ class MainActivity : ComponentActivity() {
                                                     },
                                                     label = { Text(label, style = MaterialTheme.typography.labelSmall) },
                                                     colors = NavigationBarItemDefaults.colors(
-                                                        selectedIconColor = PrimaryRed,
-                                                        selectedTextColor = PrimaryRed,
-                                                        unselectedIconColor = Color.Gray,
-                                                        unselectedTextColor = Color.Gray,
+                                                        selectedIconColor = MaterialTheme.colorScheme.primary,
+                                                        selectedTextColor = MaterialTheme.colorScheme.primary,
+                                                        unselectedIconColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                                                        unselectedTextColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
                                                         indicatorColor = Color.Transparent
                                                     )
                                                 )

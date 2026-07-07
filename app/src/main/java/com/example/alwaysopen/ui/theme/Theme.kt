@@ -15,15 +15,15 @@ import androidx.core.view.WindowCompat
 private val DarkColorScheme = darkColorScheme(
     primary = LogoGreen,
     onPrimary = LogoBlue,
-    primaryContainer = LogoBlue,
-    onPrimaryContainer = LogoGreen,
+    primaryContainer = Color(0xFF1E3A5F),
+    onPrimaryContainer = Color.White,
     secondary = LogoGreen,
     onSecondary = LogoBlue,
-    tertiary = LogoBlue,
+    tertiary = LogoYellow,
     background = DarkBackground,
-    surface = DarkBackground,
-    onBackground = BackgroundWhite,
-    onSurface = BackgroundWhite
+    surface = Color(0xFF163355), // Un azul un poco más claro para superficies
+    onBackground = Color.White,
+    onSurface = Color.White
 )
 
 private val LightColorScheme = lightColorScheme(
