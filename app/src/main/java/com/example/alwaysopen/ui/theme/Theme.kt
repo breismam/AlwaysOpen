@@ -14,35 +14,35 @@ import androidx.core.view.WindowCompat
 
 private val DarkColorScheme = darkColorScheme(
     primary = LogoGreen,
-    onPrimary = LogoBlue,
+    onPrimary = Color.White,
     primaryContainer = Color(0xFF1E3A5F),
     onPrimaryContainer = Color.White,
     secondary = LogoGreen,
-    onSecondary = LogoBlue,
+    onSecondary = Color.White,
     tertiary = LogoYellow,
     background = DarkBackground,
-    surface = Color(0xFF163355), // Un azul un poco más claro para superficies
+    surface = DarkBackground, // Mantener azul consistente
     onBackground = Color.White,
     onSurface = Color.White
 )
 
 private val LightColorScheme = lightColorScheme(
     primary = LogoBlue,
-    onPrimary = BackgroundWhite,
+    onPrimary = Color.White,
     primaryContainer = LogoBlue.copy(alpha = 0.1f),
     onPrimaryContainer = LogoBlue,
     secondary = LogoGreen,
-    onSecondary = BackgroundWhite,
+    onSecondary = Color.White,
     secondaryContainer = LogoGreen.copy(alpha = 0.1f),
     onSecondaryContainer = LogoGreen,
     tertiary = LogoYellow,
     onTertiary = LogoBlue,
-    background = BackgroundWhite,
-    surface = BackgroundWhite,
+    background = Color.White, // Fondo blanco puro como estaba antes
+    surface = Color.White,
     onBackground = DarkText,
     onSurface = DarkText,
     error = Color(0xFFB00020),
-    onError = BackgroundWhite
+    onError = Color.White
 )
 
 @Composable

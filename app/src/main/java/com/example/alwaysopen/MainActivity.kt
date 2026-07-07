@@ -284,7 +284,7 @@ class MainActivity : ComponentActivity() {
                                         
                                         NavigationBar(
                                             containerColor = MaterialTheme.colorScheme.surface,
-                                            tonalElevation = 8.dp
+                                            tonalElevation = 0.dp
                                         ) {
                                             val items = if (state.selectedRole == UserRole.SELLER) {
                                                 listOf(
