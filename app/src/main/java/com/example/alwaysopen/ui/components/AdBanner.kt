@@ -14,6 +14,9 @@ import com.google.android.gms.ads.AdView
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.graphics.toArgb
 
+import com.google.android.gms.ads.AdListener
+import com.google.android.gms.ads.LoadAdError
+
 @Composable
 fun AdBanner(modifier: Modifier = Modifier) {
     if (AdConfig.IS_PRO_VERSION) return
@@ -28,7 +31,17 @@ fun AdBanner(modifier: Modifier = Modifier) {
             AdView(context).apply {
                 setAdSize(AdSize.BANNER)
                 adUnitId = AdConfig.BANNER_ID
-                setBackgroundColor(bgColor) // Forzar que el fondo del banner sea el del tema
+                adListener = object : AdListener() {
+                    override fun onAdFailedToLoad(error: LoadAdError) {
+                        super.onAdFailedToLoad(error)
+                        android.util.Log.e("AdBanner", "Error al cargar banner: ${error.message} (Código: ${error.code})")
+                    }
+                    override fun onAdLoaded() {
+                        super.onAdLoaded()
+                        android.util.Log.d("AdBanner", "Banner cargado con éxito ✅")
+                    }
+                }
+                setBackgroundColor(bgColor)
                 loadAd(AdRequest.Builder().build())
             }
         },
