@@ -238,8 +238,40 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
                     )
                 }
                 _state.update { it.copy(stores = storeList, isLoading = false) }
+                
+                // Fetch ALL products for global search
+                fetchAllGlobalProducts(storeList)
             } catch (e: Exception) {
                 _state.update { it.copy(isLoading = false) }
+            }
+        }
+    }
+
+    private fun fetchAllGlobalProducts(stores: List<com.example.alwaysopen.ui.client.Store>) {
+        viewModelScope.launch {
+            try {
+                val allProducts = mutableListOf<Product>()
+                stores.forEach { store ->
+                    val snapshot = db.collection("stores").document(store.id).collection("products").get().await()
+                    val productList = snapshot.documents.mapNotNull { doc ->
+                        Product(
+                            id = doc.id,
+                            name = doc.getString("name") ?: "",
+                            price = doc.getDouble("price") ?: 0.0,
+                            stock = doc.getLong("stock")?.toInt() ?: 0,
+                            isAvailable = doc.getBoolean("isAvailable") ?: true,
+                            imageUrl = doc.getString("imageUrl"),
+                            category = doc.getString("category") ?: "",
+                            storeId = store.id,
+                            storeName = store.name,
+                            updatedAt = doc.getTimestamp("updatedAt")?.toDate()?.time ?: 0L
+                        )
+                    }
+                    allProducts.addAll(productList)
+                }
+                _state.update { it.copy(allGlobalProducts = allProducts) }
+            } catch (e: Exception) {
+                Log.e("AuthViewModel", "Global product fetch failed: ${e.message}")
             }
         }
     }
@@ -1026,5 +1058,6 @@ data class SignInState(
     val userNeighborhood: String = "",
     val userCity: String = "",
     val favoriteStoreIds: List<String> = emptyList(),
-    val isTermsAccepted: Boolean = false
+    val isTermsAccepted: Boolean = false,
+    val allGlobalProducts: List<Product> = emptyList()
 )

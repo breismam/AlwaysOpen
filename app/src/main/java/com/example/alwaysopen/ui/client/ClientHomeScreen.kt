@@ -62,14 +62,20 @@ fun ClientHomeScreen(
     val activeOrdersCount = state.orders.count { it.status != "DELIVERED" && it.status != "CANCELLED" }
     var searchQuery by remember { mutableStateOf("") }
     
-    val filteredStores = remember(stores, searchQuery) {
+    val filteredStores = remember(stores, searchQuery, state.allGlobalProducts) {
         if (searchQuery.isBlank()) {
             stores
         } else {
+            val matchingProductStoreIds = state.allGlobalProducts
+                .filter { it.name.contains(searchQuery, ignoreCase = true) }
+                .map { it.storeId }
+                .toSet()
+
             stores.filter { store ->
                 store.name.contains(searchQuery, ignoreCase = true) ||
                 store.category.contains(searchQuery, ignoreCase = true) ||
-                store.city.contains(searchQuery, ignoreCase = true)
+                store.city.contains(searchQuery, ignoreCase = true) ||
+                matchingProductStoreIds.contains(store.id)
             }
         }
     }
