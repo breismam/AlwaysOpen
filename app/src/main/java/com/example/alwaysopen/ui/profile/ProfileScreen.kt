@@ -26,17 +26,22 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.toSize
 import androidx.compose.ui.window.Dialog
 import coil.compose.AsyncImage
 import com.example.alwaysopen.R
 import com.example.alwaysopen.ui.auth.SignInState
 import com.example.alwaysopen.ui.auth.UserRole
+import com.example.alwaysopen.ui.components.SpotlightTour
+import com.example.alwaysopen.ui.components.TourStep
 import com.example.alwaysopen.ui.theme.PrimaryRed
 import com.example.alwaysopen.util.AdConfig
 
@@ -49,11 +54,15 @@ fun ProfileScreen(
     onEditProfile: () -> Unit,
     onUpdateProfilePicture: (Uri) -> Unit = {},
     onOrdersClick: () -> Unit = {},
-    onSaveAddress: (String, String, String) -> Unit = { _, _, _ -> }
+    onSaveAddress: (String, String, String) -> Unit = { _, _, _ -> },
+    onCompleteTour: () -> Unit = {}
 ) {
     var showAddressDialog by remember { mutableStateOf(false) }
     var showAboutDialog by remember { mutableStateOf(false) }
     val context = LocalContext.current
+
+    var syncRect by remember { mutableStateOf(androidx.compose.ui.geometry.Rect.Zero) }
+    var addressRect by remember { mutableStateOf(androidx.compose.ui.geometry.Rect.Zero) }
 
     val launcher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
@@ -78,176 +87,206 @@ fun ProfileScreen(
         AboutDialog(onDismiss = { showAboutDialog = false })
     }
 
-    Scaffold(
-        topBar = {
-            CenterAlignedTopAppBar(
-                title = { Text("Mi Perfil", fontWeight = FontWeight.ExtraBold) }
-            )
-        }
-    ) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .background(Color(0xFFF8F9FA))
-                .verticalScroll(rememberScrollState())
-                .padding(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            // Header con Foto e Info
-            Box(
-                modifier = Modifier.size(120.dp),
-                contentAlignment = Alignment.Center
+    Box(modifier = Modifier.fillMaxSize()) {
+        Scaffold(
+            topBar = {
+                CenterAlignedTopAppBar(
+                    title = { Text("Mi Perfil", fontWeight = FontWeight.ExtraBold) }
+                )
+            }
+        ) { padding ->
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+                    .background(Color(0xFFF8F9FA))
+                    .verticalScroll(rememberScrollState())
+                    .padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                if (state.selectedRole == UserRole.CLIENT) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .clip(CircleShape)
-                            .background(PrimaryRed),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = (state.userData?.username?.take(1) ?: "U").uppercase(),
-                            style = MaterialTheme.typography.displayMedium,
-                            color = Color.White,
-                            fontWeight = FontWeight.Black
-                        )
-                    }
-                } else {
-                    val displayImageUrl = state.storeLogoUrl
-                    val bitmap = remember(displayImageUrl) {
-                        try {
-                            if (displayImageUrl != null && displayImageUrl.startsWith("data:image")) {
-                                val base64Data = displayImageUrl.substringAfter(",")
-                                val bytes = Base64.decode(base64Data, Base64.DEFAULT)
-                                BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
-                            } else null
-                        } catch (e: Exception) { null }
-                    }
-
-                    if (bitmap != null) {
-                        Image(
-                            bitmap = bitmap.asImageBitmap(),
-                            contentDescription = "Logo",
-                            modifier = Modifier.fillMaxSize().clip(CircleShape).clickable { launcher.launch("image/*") },
-                            contentScale = ContentScale.Crop
-                        )
-                    } else if (!displayImageUrl.isNullOrBlank()) {
-                        AsyncImage(
-                            model = displayImageUrl,
-                            contentDescription = "Logo",
-                            modifier = Modifier.fillMaxSize().clip(CircleShape).clickable { launcher.launch("image/*") },
-                            contentScale = ContentScale.Crop
-                        )
-                    } else {
+                // Header con Foto e Info
+                Box(
+                    modifier = Modifier.size(120.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (state.selectedRole == UserRole.CLIENT) {
                         Box(
-                            modifier = Modifier.fillMaxSize().clip(CircleShape).background(PrimaryRed.copy(alpha = 0.1f)).clickable { launcher.launch("image/*") },
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .clip(CircleShape)
+                                .background(PrimaryRed),
                             contentAlignment = Alignment.Center
                         ) {
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text(
-                                    text = (state.storeName.take(1).ifBlank { "T" }).uppercase(),
-                                    style = MaterialTheme.typography.headlineLarge,
-                                    color = PrimaryRed,
-                                    fontWeight = FontWeight.Bold
-                                )
-                                Icon(Icons.Default.CameraAlt, null, tint = PrimaryRed.copy(alpha = 0.5f), modifier = Modifier.size(20.dp))
+                            Text(
+                                text = (state.userData?.username?.take(1) ?: "U").uppercase(),
+                                style = MaterialTheme.typography.displayMedium,
+                                color = Color.White,
+                                fontWeight = FontWeight.Black
+                            )
+                        }
+                    } else {
+                        val displayImageUrl = state.storeLogoUrl
+                        val bitmap = remember(displayImageUrl) {
+                            try {
+                                if (displayImageUrl != null && displayImageUrl.startsWith("data:image")) {
+                                    val base64Data = displayImageUrl.substringAfter(",")
+                                    val bytes = Base64.decode(base64Data, Base64.DEFAULT)
+                                    BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                                } else null
+                            } catch (e: Exception) { null }
+                        }
+
+                        if (bitmap != null) {
+                            Image(
+                                bitmap = bitmap.asImageBitmap(),
+                                contentDescription = "Logo",
+                                modifier = Modifier.fillMaxSize().clip(CircleShape).clickable { launcher.launch("image/*") },
+                                contentScale = ContentScale.Crop
+                            )
+                        } else if (!displayImageUrl.isNullOrBlank()) {
+                            AsyncImage(
+                                model = displayImageUrl,
+                                contentDescription = "Logo",
+                                modifier = Modifier.fillMaxSize().clip(CircleShape).clickable { launcher.launch("image/*") },
+                                contentScale = ContentScale.Crop
+                            )
+                        } else {
+                            Box(
+                                modifier = Modifier.fillMaxSize().clip(CircleShape).background(PrimaryRed.copy(alpha = 0.1f)).clickable { launcher.launch("image/*") },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Text(
+                                        text = (state.storeName.take(1).ifBlank { "T" }).uppercase(),
+                                        style = MaterialTheme.typography.headlineLarge,
+                                        color = PrimaryRed,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                    Icon(Icons.Default.CameraAlt, null, tint = PrimaryRed.copy(alpha = 0.5f), modifier = Modifier.size(20.dp))
+                                }
                             }
                         }
+                        Box(
+                            modifier = Modifier.size(36.dp).align(Alignment.BottomEnd).clip(CircleShape).background(PrimaryRed).clickable { launcher.launch("image/*") },
+                            contentAlignment = Alignment.Center
+                        ) { Icon(Icons.Default.Edit, null, tint = Color.White, modifier = Modifier.size(18.dp)) }
                     }
-                    Box(
-                        modifier = Modifier.size(36.dp).align(Alignment.BottomEnd).clip(CircleShape).background(PrimaryRed).clickable { launcher.launch("image/*") },
-                        contentAlignment = Alignment.Center
-                    ) { Icon(Icons.Default.Edit, null, tint = Color.White, modifier = Modifier.size(18.dp)) }
                 }
-            }
-            
-            Spacer(modifier = Modifier.height(16.dp))
-            
-            Text(
-                text = state.storeName.ifBlank { state.userData?.username ?: "Usuario" },
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold
-            )
-            
-            // BADGE VERSIÓN FREE
-            if (!AdConfig.IS_PRO_VERSION) {
-                Surface(
-                    color = Color.Gray,
-                    shape = RoundedCornerShape(8.dp),
-                    modifier = Modifier.padding(vertical = 6.dp)
-                ) {
-                    Text(
-                        "VERSIÓN FREE",
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Black,
-                        color = Color.White,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
+                
+                Spacer(modifier = Modifier.height(16.dp))
+                
+                Text(
+                    text = state.storeName.ifBlank { state.userData?.username ?: "Usuario" },
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold
+                )
+                
+                // BADGE VERSIÓN FREE
+                if (!AdConfig.IS_PRO_VERSION) {
+                    Surface(
+                        color = Color.Gray,
+                        shape = RoundedCornerShape(8.dp),
+                        modifier = Modifier.padding(vertical = 6.dp)
+                    ) {
+                        Text(
+                            "VERSIÓN FREE",
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Black,
+                            color = Color.White,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
+                        )
+                    }
+                }
+
+                Text(
+                    text = if (state.selectedRole == UserRole.SELLER) "Administrador de Tienda" else "Cliente AlwaysOpen",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color.Gray
+                )
+
+                if (state.isLoading) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth().height(2.dp), color = PrimaryRed)
+                }
+
+                Spacer(modifier = Modifier.height(32.dp))
+
+                if (state.selectedRole == UserRole.CLIENT) {
+                    ProfileOptionItem(
+                        title = "Mi Dirección de Envío",
+                        icon = Icons.Default.LocationOn,
+                        onClick = { showAddressDialog = true },
+                        modifier = Modifier.onGloballyPositioned {
+                            addressRect = androidx.compose.ui.geometry.Rect(it.positionInRoot(), it.size.toSize())
+                        }
                     )
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    ProfileOptionItem(
+                        title = "Mis Pedidos",
+                        icon = Icons.Default.History,
+                        onClick = onOrdersClick
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
                 }
-            }
 
-            Text(
-                text = if (state.selectedRole == UserRole.SELLER) "Administrador de Tienda" else "Cliente AlwaysOpen",
-                style = MaterialTheme.typography.bodySmall,
-                color = Color.Gray
-            )
-
-            if (state.isLoading) {
-                Spacer(modifier = Modifier.height(8.dp))
-                LinearProgressIndicator(modifier = Modifier.fillMaxWidth().height(2.dp), color = PrimaryRed)
-            }
-
-            Spacer(modifier = Modifier.height(32.dp))
-
-            if (state.selectedRole == UserRole.CLIENT) {
                 ProfileOptionItem(
-                    title = "Mi Dirección de Envío",
-                    icon = Icons.Default.LocationOn,
-                    onClick = { showAddressDialog = true }
+                    title = "Sincronizar Datos",
+                    icon = Icons.Default.Sync,
+                    onClick = onSyncBackup,
+                    isLoading = state.isLoading,
+                    modifier = Modifier.onGloballyPositioned {
+                        syncRect = androidx.compose.ui.geometry.Rect(it.positionInRoot(), it.size.toSize())
+                    }
                 )
+                
+                Spacer(modifier = Modifier.height(12.dp))
+
+                if (state.selectedRole == UserRole.SELLER) {
+                    ProfileOptionItem(
+                        title = "Configuración del Negocio",
+                        icon = Icons.Default.Settings,
+                        onClick = onEditProfile
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                }
+
+                ProfileOptionItem(
+                    title = "Acerca de AlwaysOpen",
+                    icon = Icons.Default.Info,
+                    onClick = { showAboutDialog = true }
+                )
+                
                 Spacer(modifier = Modifier.height(12.dp))
 
                 ProfileOptionItem(
-                    title = "Mis Pedidos",
-                    icon = Icons.Default.History,
-                    onClick = onOrdersClick
+                    title = "Cerrar Sesión",
+                    icon = Icons.AutoMirrored.Filled.Logout,
+                    onClick = onSignOut,
+                    color = PrimaryRed
                 )
-                Spacer(modifier = Modifier.height(12.dp))
             }
+        }
 
-            ProfileOptionItem(
-                title = "Sincronizar Datos",
-                icon = Icons.Default.Sync,
-                onClick = onSyncBackup,
-                isLoading = state.isLoading
-            )
-            
-            Spacer(modifier = Modifier.height(12.dp))
-
-            if (state.selectedRole == UserRole.SELLER) {
-                ProfileOptionItem(
-                    title = "Configuración del Negocio",
-                    icon = Icons.Default.Settings,
-                    onClick = onEditProfile
-                )
-                Spacer(modifier = Modifier.height(12.dp))
-            }
-
-            ProfileOptionItem(
-                title = "Acerca de AlwaysOpen",
-                icon = Icons.Default.Info,
-                onClick = { showAboutDialog = true }
-            )
-            
-            Spacer(modifier = Modifier.height(12.dp))
-
-            ProfileOptionItem(
-                title = "Cerrar Sesión",
-                icon = Icons.AutoMirrored.Filled.Logout,
-                onClick = onSignOut,
-                color = PrimaryRed
+        if (!state.hasCompletedProfileTour && syncRect != androidx.compose.ui.geometry.Rect.Zero) {
+            SpotlightTour(
+                steps = listOf(
+                    TourStep(
+                        title = "Respaldo en la Nube",
+                        description = "Usa este botón para sincronizar tus pedidos y mensajes locales con la base de datos de AlwaysOpen.",
+                        rect = syncRect
+                    ),
+                    if (state.selectedRole == UserRole.CLIENT) TourStep(
+                        title = "Tu Ubicación",
+                        description = "Configura tu dirección para que los tenderos sepan a dónde llevar tus pedidos.",
+                        rect = addressRect
+                    ) else TourStep(
+                        title = "Gestión de Perfil",
+                        description = "Desde aquí puedes cambiar tu logo, nombre de tienda o cerrar sesión.",
+                        rect = syncRect // Backup context
+                    )
+                ),
+                onFinish = onCompleteTour
             )
         }
     }
@@ -397,11 +436,12 @@ fun ProfileOptionItem(
     title: String,
     icon: ImageVector,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
     color: Color = Color.DarkGray,
     isLoading: Boolean = false
 ) {
     Card(
-        modifier = Modifier.fillMaxWidth().clickable(enabled = !isLoading) { onClick() },
+        modifier = modifier.fillMaxWidth().clickable(enabled = !isLoading) { onClick() },
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.5.dp)

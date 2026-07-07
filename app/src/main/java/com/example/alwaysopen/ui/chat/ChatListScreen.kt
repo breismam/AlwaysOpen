@@ -18,9 +18,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.toSize
 import com.example.alwaysopen.ui.auth.SignInState
+import com.example.alwaysopen.ui.components.SpotlightTour
+import com.example.alwaysopen.ui.components.TourStep
 import com.example.alwaysopen.ui.theme.PrimaryRed
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -28,7 +33,8 @@ import com.example.alwaysopen.ui.theme.PrimaryRed
 fun ChatListScreen(
     state: SignInState,
     onChatClick: (String) -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onCompleteTour: () -> Unit = {}
 ) {
     val currentUserId = state.userData?.userId ?: return
     
@@ -37,54 +43,75 @@ fun ChatListScreen(
         .map { if (it.senderId == currentUserId) it.receiverId else it.senderId }
         .distinct()
 
-    Scaffold(
-        topBar = {
-            CenterAlignedTopAppBar(
-                title = { Text("Mensajes", fontWeight = FontWeight.ExtraBold) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
-                    }
-                }
-            )
-        }
-    ) { padding ->
-        if (recentChats.isEmpty()) {
-            Box(modifier = Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Icon(Icons.Default.Person, null, modifier = Modifier.size(64.dp), tint = Color.LightGray)
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Text("No tienes conversaciones aún", color = Color.Gray, fontWeight = FontWeight.Bold)
-                }
-            }
-        } else {
-            LazyColumn(
-                modifier = Modifier.fillMaxSize().padding(padding),
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                items(recentChats) { otherUserId ->
-                    val hasUnread = state.messages.any { 
-                        it.senderId == otherUserId && it.receiverId == currentUserId && !it.isRead 
-                    }
-                    val lastMessage = state.messages.lastOrNull { 
-                        it.senderId == otherUserId || it.receiverId == otherUserId 
-                    }
-                    
-                    // Intentar encontrar el nombre
-                    val otherUserName = state.stores.find { it.id == otherUserId }?.name 
-                        ?: state.orders.find { it.clientId == otherUserId }?.clientName
-                        ?: "Usuario / Tienda"
+    var listRect by remember { mutableStateOf(androidx.compose.ui.geometry.Rect.Zero) }
 
-                    ModernChatListItem(
-                        userId = otherUserId,
-                        userName = otherUserName,
-                        hasUnread = hasUnread,
-                        lastMessage = lastMessage?.text ?: "",
-                        onClick = { onChatClick(otherUserId) }
-                    )
+    Box(modifier = Modifier.fillMaxSize()) {
+        Scaffold(
+            topBar = {
+                CenterAlignedTopAppBar(
+                    title = { Text("Mensajes", fontWeight = FontWeight.ExtraBold) },
+                    navigationIcon = {
+                        IconButton(onClick = onBack) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
+                        }
+                    }
+                )
+            }
+        ) { padding ->
+            if (recentChats.isEmpty()) {
+                Box(modifier = Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Icon(Icons.Default.Person, null, modifier = Modifier.size(64.dp), tint = Color.LightGray)
+                        Spacer(modifier = Modifier.height(16.dp))
+                        Text("No tienes conversaciones aún", color = Color.Gray, fontWeight = FontWeight.Bold)
+                    }
+                }
+            } else {
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(padding)
+                        .onGloballyPositioned {
+                            listRect = androidx.compose.ui.geometry.Rect(it.positionInRoot(), it.size.toSize())
+                        },
+                    contentPadding = PaddingValues(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    items(recentChats) { otherUserId ->
+                        val hasUnread = state.messages.any { 
+                            it.senderId == otherUserId && it.receiverId == currentUserId && !it.isRead 
+                        }
+                        val lastMessage = state.messages.lastOrNull { 
+                            it.senderId == otherUserId || it.receiverId == otherUserId 
+                        }
+                        
+                        val otherUserName = state.stores.find { it.id == otherUserId }?.name 
+                            ?: state.orders.find { it.clientId == otherUserId }?.clientName
+                            ?: "Usuario / Tienda"
+
+                        ModernChatListItem(
+                            userId = otherUserId,
+                            userName = otherUserName,
+                            hasUnread = hasUnread,
+                            lastMessage = lastMessage?.text ?: "",
+                            onClick = { onChatClick(otherUserId) }
+                        )
+                    }
                 }
             }
+        }
+
+        if (!state.hasCompletedChatTour && listRect != androidx.compose.ui.geometry.Rect.Zero && recentChats.isNotEmpty()) {
+            SpotlightTour(
+                steps = listOf(
+                    TourStep(
+                        title = "Tus Conversaciones",
+                        description = "Aquí aparecerán todos tus chats con clientes o tiendas. Los mensajes nuevos se marcan con un punto rojo.",
+                        rect = listRect
+                    )
+                ),
+                onFinish = onCompleteTour
+            )
         }
     }
 }

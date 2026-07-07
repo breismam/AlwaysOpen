@@ -66,20 +66,57 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
                     val neighborhood = document.getString("neighborhood") ?: ""
                     val city = document.getString("city") ?: ""
                     val termsAccepted = document.getBoolean("termsAccepted") ?: false
+                    val homeTour = document.getBoolean("hasCompletedHomeTour") ?: false
+                    val chatTour = document.getBoolean("hasCompletedChatTour") ?: false
+                    val ordersTour = document.getBoolean("hasCompletedOrdersTour") ?: false
+                    val profileTour = document.getBoolean("hasCompletedProfileTour") ?: false
 
                     if (role != UserRole.UNDEFINED) {
                         if (role == UserRole.SELLER) {
                             checkIfStoreExists(userId)
-                            _state.update { it.copy(selectedRole = role, isRoleSaved = true, userAddress = address, userNeighborhood = neighborhood, userCity = city, isTermsAccepted = termsAccepted) }
+                            _state.update { it.copy(
+                                selectedRole = role, 
+                                isRoleSaved = true, 
+                                userAddress = address, 
+                                userNeighborhood = neighborhood, 
+                                userCity = city, 
+                                isTermsAccepted = termsAccepted,
+                                hasCompletedHomeTour = homeTour,
+                                hasCompletedChatTour = chatTour,
+                                hasCompletedOrdersTour = ordersTour,
+                                hasCompletedProfileTour = profileTour
+                            ) }
                         } else {
                             if (role == UserRole.CLIENT) { 
                                 fetchStores()
                                 fetchFavorites(userId)
                             }
-                            _state.update { it.copy(selectedRole = role, isRoleSaved = true, isLoading = false, userAddress = address, userNeighborhood = neighborhood, userCity = city, isTermsAccepted = termsAccepted) }
+                            _state.update { it.copy(
+                                selectedRole = role, 
+                                isRoleSaved = true, 
+                                isLoading = false, 
+                                userAddress = address, 
+                                userNeighborhood = neighborhood, 
+                                userCity = city, 
+                                isTermsAccepted = termsAccepted,
+                                hasCompletedHomeTour = homeTour,
+                                hasCompletedChatTour = chatTour,
+                                hasCompletedOrdersTour = ordersTour,
+                                hasCompletedProfileTour = profileTour
+                            ) }
                         }
                     } else {
-                        _state.update { it.copy(isLoading = false, userAddress = address, userNeighborhood = neighborhood, userCity = city, isTermsAccepted = termsAccepted) }
+                        _state.update { it.copy(
+                            isLoading = false, 
+                            userAddress = address, 
+                            userNeighborhood = neighborhood, 
+                            userCity = city, 
+                            isTermsAccepted = termsAccepted,
+                            hasCompletedHomeTour = homeTour,
+                            hasCompletedChatTour = chatTour,
+                            hasCompletedOrdersTour = ordersTour,
+                            hasCompletedProfileTour = profileTour
+                        ) }
                     }
                 } else {
                     _state.update { it.copy(isLoading = false) }
@@ -964,6 +1001,46 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun markHomeTourAsCompleted() {
+        val userId = _state.value.userData?.userId ?: return
+        _state.update { it.copy(hasCompletedHomeTour = true) }
+        viewModelScope.launch {
+            try {
+                db.collection("users").document(userId).set(hashMapOf("hasCompletedHomeTour" to true), com.google.firebase.firestore.SetOptions.merge()).await()
+            } catch (e: Exception) { }
+        }
+    }
+
+    fun markChatTourAsCompleted() {
+        val userId = _state.value.userData?.userId ?: return
+        _state.update { it.copy(hasCompletedChatTour = true) }
+        viewModelScope.launch {
+            try {
+                db.collection("users").document(userId).set(hashMapOf("hasCompletedChatTour" to true), com.google.firebase.firestore.SetOptions.merge()).await()
+            } catch (e: Exception) { }
+        }
+    }
+
+    fun markOrdersTourAsCompleted() {
+        val userId = _state.value.userData?.userId ?: return
+        _state.update { it.copy(hasCompletedOrdersTour = true) }
+        viewModelScope.launch {
+            try {
+                db.collection("users").document(userId).set(hashMapOf("hasCompletedOrdersTour" to true), com.google.firebase.firestore.SetOptions.merge()).await()
+            } catch (e: Exception) { }
+        }
+    }
+
+    fun markProfileTourAsCompleted() {
+        val userId = _state.value.userData?.userId ?: return
+        _state.update { it.copy(hasCompletedProfileTour = true) }
+        viewModelScope.launch {
+            try {
+                db.collection("users").document(userId).set(hashMapOf("hasCompletedProfileTour" to true), com.google.firebase.firestore.SetOptions.merge()).await()
+            } catch (e: Exception) { }
+        }
+    }
+
     fun wipeAllDataForTesting() {
         viewModelScope.launch {
             _state.update { it.copy(isLoading = true) }
@@ -1055,5 +1132,9 @@ data class SignInState(
     val userCity: String = "",
     val favoriteStoreIds: List<String> = emptyList(),
     val isTermsAccepted: Boolean = false,
-    val allGlobalProducts: List<Product> = emptyList()
+    val allGlobalProducts: List<Product> = emptyList(),
+    val hasCompletedHomeTour: Boolean = false,
+    val hasCompletedChatTour: Boolean = false,
+    val hasCompletedOrdersTour: Boolean = false,
+    val hasCompletedProfileTour: Boolean = false
 )

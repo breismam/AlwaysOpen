@@ -38,7 +38,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
@@ -50,6 +49,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.unit.toSize
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.example.alwaysopen.ui.theme.AlwaysOpenTheme
@@ -58,6 +61,8 @@ import com.example.alwaysopen.ui.theme.AccentYellow
 import com.example.alwaysopen.util.AdManager
 import com.example.alwaysopen.util.AdConfig
 import com.example.alwaysopen.util.findActivity
+import com.example.alwaysopen.ui.components.SpotlightTour
+import com.example.alwaysopen.ui.components.TourStep
 import android.app.Activity
 
 data class Product(
@@ -85,12 +90,18 @@ fun ProductManagementScreen(
     onAvailabilityChange: (String, Boolean) -> Unit,
     onMessagesClick: () -> Unit,
     onOrdersClick: () -> Unit,
-    onSyncClick: () -> Unit
+    onSyncClick: () -> Unit,
+    onCompleteTour: () -> Unit = {}
 ) {
     var showAddDialog by remember { mutableStateOf(false) }
     var productToEdit by remember { mutableStateOf<Product?>(null) }
     var isSaving by remember { mutableStateOf(false) }
     val context = LocalContext.current
+    
+    // Positions for Tour
+    var statsRect by remember { mutableStateOf(androidx.compose.ui.geometry.Rect.Zero) }
+    var fabRect by remember { mutableStateOf(androidx.compose.ui.geometry.Rect.Zero) }
+    var headerRect by remember { mutableStateOf(androidx.compose.ui.geometry.Rect.Zero) }
 
     LaunchedEffect(state.isUploading) {
         if (!state.isUploading && isSaving) {
@@ -101,184 +112,223 @@ fun ProductManagementScreen(
         }
     }
 
-    Scaffold(
-        floatingActionButton = {
-            PillFAB(onClick = { showAddDialog = true })
-        }
-    ) { padding ->
-        Column(modifier = Modifier.padding(padding).fillMaxSize().background(Color(0xFFF8F9FA))) {
-            // PORTADA DE LA TIENDA
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(180.dp)
-                    .background(MaterialTheme.colorScheme.primary)
-            ) {
-                // Renderizado de Imagen de Portada (Base64 o URL)
-                val storeBitmap = remember(state.storeLogoUrl) {
-                    try {
-                        val url = state.storeLogoUrl
-                        if (url != null && url.startsWith("data:image")) {
-                            val base64Data = url.substringAfter(",")
-                            val bytes = Base64.decode(base64Data, Base64.DEFAULT)
-                            BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
-                        } else null
-                    } catch (e: Exception) { null }
-                }
-
-                if (storeBitmap != null) {
-                    Image(
-                        bitmap = storeBitmap.asImageBitmap(),
-                        contentDescription = null,
-                        modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.Crop
-                    )
-                } else if (!state.storeLogoUrl.isNullOrBlank()) {
-                    AsyncImage(
-                        model = state.storeLogoUrl,
-                        contentDescription = null,
-                        modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.Crop
-                    )
-                }
-                
-                // Overlay gradiente para legibilidad del texto
+    Box(modifier = Modifier.fillMaxSize()) {
+        Scaffold(
+            floatingActionButton = {
+                PillFAB(
+                    onClick = { showAddDialog = true },
+                    modifier = Modifier.onGloballyPositioned {
+                        fabRect = androidx.compose.ui.geometry.Rect(it.positionInRoot(), it.size.toSize())
+                    }
+                )
+            }
+        ) { padding ->
+            Column(modifier = Modifier.padding(padding).fillMaxSize().background(Color(0xFFF8F9FA))) {
+                // PORTADA DE LA TIENDA
                 Box(
                     modifier = Modifier
-                        .fillMaxSize()
-                        .background(
-                            Brush.verticalGradient(
-                                colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.7f)),
-                                startY = 100f
-                            )
-                        )
-                )
-
-                // Texto e Información sobre la imagen
-                Column(
-                    modifier = Modifier
-                        .align(Alignment.BottomStart)
-                        .padding(20.dp)
+                        .fillMaxWidth()
+                        .height(180.dp)
+                        .background(MaterialTheme.colorScheme.primary)
+                        .onGloballyPositioned {
+                            headerRect = androidx.compose.ui.geometry.Rect(it.positionInRoot(), it.size.toSize())
+                        }
                 ) {
-                    Text(
-                        state.storeName.ifBlank { "Mi Negocio" },
-                        fontWeight = FontWeight.Black,
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = Color.White
-                    )
-                    Text(
-                        state.storeCategory,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = Color.White.copy(alpha = 0.8f)
-                    )
+                    // Renderizado de Imagen de Portada (Base64 o URL)
+                    val storeBitmap = remember(state.storeLogoUrl) {
+                        try {
+                            val url = state.storeLogoUrl
+                            if (url != null && url.startsWith("data:image")) {
+                                val base64Data = url.substringAfter(",")
+                                val bytes = Base64.decode(base64Data, Base64.DEFAULT)
+                                BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                            } else null
+                        } catch (e: Exception) { null }
+                    }
+
+                    if (storeBitmap != null) {
+                        Image(
+                            bitmap = storeBitmap.asImageBitmap(),
+                            contentDescription = null,
+                            modifier = Modifier.fillMaxSize(),
+                            contentScale = ContentScale.Crop
+                        )
+                    } else if (!state.storeLogoUrl.isNullOrBlank()) {
+                        AsyncImage(
+                            model = state.storeLogoUrl,
+                            contentDescription = null,
+                            modifier = Modifier.fillMaxSize(),
+                            contentScale = ContentScale.Crop
+                        )
+                    }
                     
-                    if (!AdConfig.IS_PRO_VERSION) {
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Surface(
-                            color = Color.Gray.copy(alpha = 0.8f),
-                            shape = RoundedCornerShape(8.dp)
-                        ) {
-                            Text(
-                                "VERSIÓN FREE",
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.Black,
-                                color = Color.White,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                    // Overlay gradiente para legibilidad del texto
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(
+                                Brush.verticalGradient(
+                                    colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.7f)),
+                                    startY = 100f
+                                )
+                            )
+                    )
+
+                    // Texto e Información sobre la imagen
+                    Column(
+                        modifier = Modifier
+                            .align(Alignment.BottomStart)
+                            .padding(20.dp)
+                    ) {
+                        Text(
+                            state.storeName.ifBlank { "Mi Negocio" },
+                            fontWeight = FontWeight.Black,
+                            style = MaterialTheme.typography.headlineMedium,
+                            color = Color.White
+                        )
+                        Text(
+                            state.storeCategory,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = Color.White.copy(alpha = 0.8f)
+                        )
+                        
+                        if (!AdConfig.IS_PRO_VERSION) {
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Surface(
+                                color = Color.Gray.copy(alpha = 0.8f),
+                                shape = RoundedCornerShape(8.dp)
+                            ) {
+                                Text(
+                                    "VERSIÓN FREE",
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.Black,
+                                    color = Color.White,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                                )
+                            }
+                        }
+                    }
+                    
+                    // Botón de Cerrar Sesión en la esquina superior
+                    IconButton(
+                        onClick = onSignOut,
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .padding(12.dp)
+                            .background(Color.Black.copy(alpha = 0.3f), CircleShape)
+                    ) {
+                        Icon(Icons.AutoMirrored.Filled.Logout, null, tint = Color.White)
+                    }
+                }
+
+                // Stats Row
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp)
+                        .onGloballyPositioned {
+                            statsRect = androidx.compose.ui.geometry.Rect(it.positionInRoot(), it.size.toSize())
+                        },
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    StatCard(
+                        title = "Productos",
+                        value = state.products.size.toString(),
+                        icon = Icons.Default.Inventory,
+                        modifier = Modifier.weight(1f)
+                    )
+                    StatCard(
+                        title = "Pedidos",
+                        value = state.orders.count { it.status != "DELIVERED" && it.status != "CANCELLED" }.toString(),
+                        icon = Icons.Default.Receipt,
+                        color = if (state.orders.any { it.status == "PENDING" }) Color.Red else Color(0xFFFF9800),
+                        modifier = Modifier.weight(1f).clickable { onOrdersClick() }
+                    )
+                }
+
+                if (state.isLoading && state.products.isEmpty()) {
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+                    }
+                } else if (state.products.isEmpty()) {
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Icon(Icons.Default.Inventory2, null, modifier = Modifier.size(80.dp), tint = Color.LightGray)
+                            Spacer(modifier = Modifier.height(16.dp))
+                            Text("Empieza a vender", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                            Text("Agrega tu primer producto", color = Color.Gray)
+                        }
+                    }
+                } else {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        items(state.products) { product ->
+                            ModernProductItem(
+                                product = product,
+                                onEdit = { productToEdit = product },
+                                onAvailabilityChange = { onAvailabilityChange(product.id, it) }
                             )
                         }
                     }
                 }
-                
-                // Botón de Cerrar Sesión en la esquina superior
-                IconButton(
-                    onClick = onSignOut,
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(12.dp)
-                        .background(Color.Black.copy(alpha = 0.3f), CircleShape)
-                ) {
-                    Icon(Icons.AutoMirrored.Filled.Logout, null, tint = Color.White)
-                }
             }
 
-            // Stats Row
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(16.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                StatCard(
-                    title = "Productos",
-                    value = state.products.size.toString(),
-                    icon = Icons.Default.Inventory,
-                    modifier = Modifier.weight(1f)
-                )
-                StatCard(
-                    title = "Pedidos",
-                    value = state.orders.count { it.status != "DELIVERED" && it.status != "CANCELLED" }.toString(),
-                    icon = Icons.Default.Receipt,
-                    color = if (state.orders.any { it.status == "PENDING" }) Color.Red else Color(0xFFFF9800),
-                    modifier = Modifier.weight(1f).clickable { onOrdersClick() }
+            if (showAddDialog) {
+                ProductDialog(
+                    isLoading = state.isLoading,
+                    isUploading = state.isUploading,
+                    errorMessage = state.signInError,
+                    onDismiss = { if (!state.isLoading && !state.isUploading) showAddDialog = false },
+                    onConfirm = { name, price, stock, category, uri ->
+                        isSaving = true
+                        onAddProduct(name, price, stock, category, uri)
+                    }
                 )
             }
 
-            if (state.isLoading && state.products.isEmpty()) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
-                }
-            } else if (state.products.isEmpty()) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(Icons.Default.Inventory2, null, modifier = Modifier.size(80.dp), tint = Color.LightGray)
-                        Spacer(modifier = Modifier.height(16.dp))
-                        Text("Empieza a vender", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                        Text("Agrega tu primer producto", color = Color.Gray)
+            if (productToEdit != null) {
+                ProductDialog(
+                    product = productToEdit,
+                    isLoading = state.isLoading,
+                    isUploading = state.isUploading,
+                    errorMessage = state.signInError,
+                    onDismiss = { if (!state.isLoading && !state.isUploading) productToEdit = null },
+                    onConfirm = { name, price, stock, category, uri ->
+                        isSaving = true
+                        onUpdateProduct(productToEdit!!.id, name, price, stock, category, uri)
+                    },
+                    onDelete = {
+                        onDeleteProduct(productToEdit!!.id)
+                        productToEdit = null
                     }
-                }
-            } else {
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    items(state.products) { product ->
-                        ModernProductItem(
-                            product = product,
-                            onEdit = { productToEdit = product },
-                            onAvailabilityChange = { onAvailabilityChange(product.id, it) }
-                        )
-                    }
-                }
+                )
             }
         }
 
-        if (showAddDialog) {
-            ProductDialog(
-                isLoading = state.isLoading,
-                isUploading = state.isUploading,
-                errorMessage = state.signInError,
-                onDismiss = { if (!state.isLoading && !state.isUploading) showAddDialog = false },
-                onConfirm = { name, price, stock, category, uri ->
-                    isSaving = true
-                    onAddProduct(name, price, stock, category, uri)
-                }
-            )
-        }
-
-        if (productToEdit != null) {
-            ProductDialog(
-                product = productToEdit,
-                isLoading = state.isLoading,
-                isUploading = state.isUploading,
-                errorMessage = state.signInError,
-                onDismiss = { if (!state.isLoading && !state.isUploading) productToEdit = null },
-                onConfirm = { name, price, stock, category, uri ->
-                    isSaving = true
-                    onUpdateProduct(productToEdit!!.id, name, price, stock, category, uri)
-                },
-                onDelete = {
-                    onDeleteProduct(productToEdit!!.id)
-                    productToEdit = null
-                }
+        if (!state.hasCompletedHomeTour && headerRect != androidx.compose.ui.geometry.Rect.Zero) {
+            SpotlightTour(
+                steps = listOf(
+                    TourStep(
+                        title = "Tu Identidad",
+                        description = "Este es tu banner de portada. Asegúrate de tener un logo profesional para atraer más clientes.",
+                        rect = headerRect
+                    ),
+                    TourStep(
+                        title = "Control de Ventas",
+                        description = "Mira cuántos productos tienes activos y gestiona tus pedidos entrantes aquí.",
+                        rect = statsRect
+                    ),
+                    TourStep(
+                        title = "Crea tu Catálogo",
+                        description = "Usa este botón para subir tus productos. ¡Recuerda el límite de 40 artículos!",
+                        rect = fabRect,
+                        shape = TourStep.TourShape.Circle
+                    )
+                ),
+                onFinish = onCompleteTour
             )
         }
     }
@@ -318,14 +368,14 @@ fun StatCard(
 }
 
 @Composable
-fun PillFAB(onClick: () -> Unit) {
+fun PillFAB(onClick: () -> Unit, modifier: Modifier = Modifier) {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val scale by animateFloatAsState(if (isPressed) 0.9f else 1f)
 
     FloatingActionButton(
         onClick = onClick,
-        modifier = Modifier.scale(scale).padding(8.dp),
+        modifier = modifier.scale(scale).padding(8.dp),
         containerColor = MaterialTheme.colorScheme.secondary,
         contentColor = Color.White,
         shape = CircleShape,

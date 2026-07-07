@@ -347,13 +347,15 @@ class MainActivity : ComponentActivity() {
                                                 onAvailabilityChange = { productId, available -> viewModel.updateProductAvailability(productId, available) },
                                                 onMessagesClick = { currentBottomTab = "chat_list" },
                                                 onOrdersClick = { currentBottomTab = "cart" },
-                                                onSyncClick = { viewModel.syncBackup() }
+                                                onSyncClick = { viewModel.syncBackup() },
+                                                onCompleteTour = { viewModel.markHomeTourAsCompleted() }
                                             )
                                             "chat_list" -> {
                                                 ChatListScreen(
                                                     state = state,
                                                     onChatClick = { userId -> navController.navigate("chat/$userId") },
-                                                    onBack = { currentBottomTab = "home" }
+                                                    onBack = { currentBottomTab = "home" },
+                                                    onCompleteTour = { viewModel.markChatTourAsCompleted() }
                                                 )
                                             }
                                             "cart" -> {
@@ -363,7 +365,8 @@ class MainActivity : ComponentActivity() {
                                                     onUpdateStatus = { id, status -> viewModel.updateOrderStatus(id, status) },
                                                     onChatClick = { clientId -> 
                                                         navController.navigate("chat/$clientId")
-                                                    }
+                                                    },
+                                                    onCompleteTour = { viewModel.markOrdersTourAsCompleted() }
                                                 )
                                             }
                                             "profile" -> {
@@ -377,7 +380,8 @@ class MainActivity : ComponentActivity() {
                                                     onEditProfile = { navController.navigate("seller_registration") },
                                                     onUpdateProfilePicture = { uri -> viewModel.updateProfilePicture(uri) },
                                                     onOrdersClick = { navController.navigate("order_history") },
-                                                    onSaveAddress = { addr, neigh, city -> viewModel.saveUserAddress(addr, neigh, city) }
+                                                    onSaveAddress = { addr, neigh, city -> viewModel.saveUserAddress(addr, neigh, city) },
+                                                    onCompleteTour = { viewModel.markProfileTourAsCompleted() }
                                                 )
                                             }
                                         }
@@ -396,14 +400,16 @@ class MainActivity : ComponentActivity() {
                                                         navController.navigate("store_detail/${store.id}")
                                                     },
                                                     onMessagesClick = { currentBottomTab = "profile" },
-                                                    onOrdersClick = { navController.navigate("order_history") }
+                                                    onOrdersClick = { navController.navigate("order_history") },
+                                                    onCompleteTour = { viewModel.markHomeTourAsCompleted() }
                                                 )
                                             }
                                             "chat_list" -> {
                                                 ChatListScreen(
                                                     state = state,
                                                     onChatClick = { userId -> navController.navigate("chat/$userId") },
-                                                    onBack = { currentBottomTab = "home" }
+                                                    onBack = { currentBottomTab = "home" },
+                                                    onCompleteTour = { viewModel.markChatTourAsCompleted() }
                                                 )
                                             }
                                             "cart" -> {
@@ -413,7 +419,8 @@ class MainActivity : ComponentActivity() {
                                                     onRemoveItem = { productId -> viewModel.removeFromCart(productId) },
                                                     onOrderClick = { paymentMethod ->
                                                         viewModel.placeOrder(context, paymentMethod)
-                                                    }
+                                                    },
+                                                    onCompleteTour = { viewModel.markOrdersTourAsCompleted() }
                                                 )
                                             }
                                             "profile" -> {
@@ -431,7 +438,8 @@ class MainActivity : ComponentActivity() {
                                                     },
                                                     onUpdateProfilePicture = { uri -> viewModel.updateProfilePicture(uri) },
                                                     onOrdersClick = { navController.navigate("order_history") },
-                                                    onSaveAddress = { addr, neigh, city -> viewModel.saveUserAddress(addr, neigh, city) }
+                                                    onSaveAddress = { addr, neigh, city -> viewModel.saveUserAddress(addr, neigh, city) },
+                                                    onCompleteTour = { viewModel.markProfileTourAsCompleted() }
                                                 )
                                             }
                                         }
@@ -471,7 +479,8 @@ class MainActivity : ComponentActivity() {
                                     navController.navigate("main_container") {
                                         popUpTo("cart") { inclusive = true }
                                     }
-                                }
+                                },
+                                onCompleteTour = { viewModel.markOrdersTourAsCompleted() }
                             )
                         }
 

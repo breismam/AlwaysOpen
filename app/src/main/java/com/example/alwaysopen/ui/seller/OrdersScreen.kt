@@ -13,11 +13,16 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.toSize
 import com.example.alwaysopen.ui.auth.Order
 import com.example.alwaysopen.ui.auth.SignInState
+import com.example.alwaysopen.ui.components.SpotlightTour
+import com.example.alwaysopen.ui.components.TourStep
 import com.example.alwaysopen.ui.theme.PrimaryRed
 import java.text.SimpleDateFormat
 import java.util.*
@@ -28,63 +33,95 @@ fun OrdersScreen(
     state: SignInState,
     onBack: () -> Unit,
     onUpdateStatus: (String, String) -> Unit,
-    onChatClick: (String) -> Unit = {}
+    onChatClick: (String) -> Unit = {},
+    onCompleteTour: () -> Unit = {}
 ) {
     var filterStatus by remember { mutableStateOf("ALL") }
+    var tabsRect by remember { mutableStateOf(androidx.compose.ui.geometry.Rect.Zero) }
+    var listRect by remember { mutableStateOf(androidx.compose.ui.geometry.Rect.Zero) }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("Gestión de Pedidos", fontWeight = FontWeight.ExtraBold) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
+    Box(modifier = Modifier.fillMaxSize()) {
+        Scaffold(
+            topBar = {
+                TopAppBar(
+                    title = { Text("Gestión de Pedidos", fontWeight = FontWeight.ExtraBold) },
+                    navigationIcon = {
+                        IconButton(onClick = onBack) {
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
+                        }
                     }
-                }
-            )
-        }
-    ) { padding ->
-        Column(modifier = Modifier.fillMaxSize().padding(padding).background(Color(0xFFF8F9FA))) {
-            // Filter Tabs
-            ScrollableTabRow(
-                selectedTabIndex = when(filterStatus) {
-                    "ALL" -> 0
-                    "PENDING" -> 1
-                    "ACCEPTED" -> 2
-                    "SHIPPED" -> 3
-                    "DELIVERED" -> 4
-                    else -> 0
-                },
-                containerColor = Color.White,
-                edgePadding = 16.dp,
-                divider = {}
-            ) {
-                listOf("ALL" to "Todos", "PENDING" to "Pendientes", "ACCEPTED" to "Aceptados", "SHIPPED" to "En Camino", "DELIVERED" to "Entregados").forEach { (status, label) ->
-                    Tab(
-                        selected = filterStatus == status,
-                        onClick = { filterStatus = status },
-                        text = { Text(label) }
-                    )
-                }
+                )
             }
-
-            val filteredOrders = if (filterStatus == "ALL") state.orders else state.orders.filter { it.status == filterStatus }
-
-            if (filteredOrders.isEmpty()) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text("No hay pedidos en esta sección", color = Color.Gray)
-                }
-            } else {
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) { padding ->
+            Column(modifier = Modifier.fillMaxSize().padding(padding).background(Color(0xFFF8F9FA))) {
+                // Filter Tabs
+                ScrollableTabRow(
+                    selectedTabIndex = when(filterStatus) {
+                        "ALL" -> 0
+                        "PENDING" -> 1
+                        "ACCEPTED" -> 2
+                        "SHIPPED" -> 3
+                        "DELIVERED" -> 4
+                        else -> 0
+                    },
+                    containerColor = Color.White,
+                    edgePadding = 16.dp,
+                    divider = {},
+                    modifier = Modifier.onGloballyPositioned {
+                        tabsRect = androidx.compose.ui.geometry.Rect(it.positionInRoot(), it.size.toSize())
+                    }
                 ) {
-                    items(filteredOrders) { order ->
-                        OrderCard(order, onUpdateStatus, onChatClick)
+                    listOf("ALL" to "Todos", "PENDING" to "Pendientes", "ACCEPTED" to "Aceptados", "SHIPPED" to "En Camino", "DELIVERED" to "Entregados").forEach { (status, label) ->
+                        Tab(
+                            selected = filterStatus == status,
+                            onClick = { filterStatus = status },
+                            text = { Text(label) }
+                        )
+                    }
+                }
+
+                val filteredOrders = if (filterStatus == "ALL") state.orders else state.orders.filter { it.status == filterStatus }
+
+                if (filteredOrders.isEmpty()) {
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Text("No hay pedidos en esta sección", color = Color.Gray)
+                    }
+                } else {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize().onGloballyPositioned {
+                            listRect = androidx.compose.ui.geometry.Rect(it.positionInRoot(), it.size.toSize())
+                        },
+                        contentPadding = PaddingValues(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        items(filteredOrders) { order ->
+                            OrderCard(order, onUpdateStatus, onChatClick)
+                        }
                     }
                 }
             }
+        }
+
+        if (!state.hasCompletedOrdersTour && tabsRect != androidx.compose.ui.geometry.Rect.Zero) {
+            SpotlightTour(
+                steps = listOf(
+                    TourStep(
+                        title = "Filtros de Pedido",
+                        description = "Organiza tus ventas por estado: desde los nuevos pendientes hasta los entregados exitosamente.",
+                        rect = tabsRect
+                    ),
+                    if (state.orders.isNotEmpty()) TourStep(
+                        title = "Tarjetas de Pedido",
+                        description = "Aquí verás qué pidió el cliente y podrás aceptar o enviar el domicilio con un clic.",
+                        rect = listRect
+                    ) else TourStep(
+                        title = "Listado de Pedidos",
+                        description = "Cuando recibas ventas, aquí aparecerán todos los detalles del cliente y su ubicación.",
+                        rect = listRect
+                    )
+                ),
+                onFinish = onCompleteTour
+            )
         }
     }
 }
