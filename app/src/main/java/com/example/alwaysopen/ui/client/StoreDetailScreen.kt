@@ -43,6 +43,7 @@ import com.example.alwaysopen.ui.seller.Product
 import com.example.alwaysopen.ui.theme.PrimaryRed
 import com.example.alwaysopen.ui.theme.AccentYellow
 import com.example.alwaysopen.ui.theme.LogoGreen
+import com.example.alwaysopen.util.AdConfig
 import android.app.Activity
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -93,7 +94,12 @@ fun StoreDetailScreen(
             }
         }
     ) { padding ->
-        Column(modifier = Modifier.fillMaxSize().padding(padding)) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .background(MaterialTheme.colorScheme.background)
+        ) {
             // Header with Large Image
             Box(modifier = Modifier.fillMaxWidth().height(200.dp)) {
                 val bitmap = remember(store.logoUrl) {
@@ -189,6 +195,8 @@ fun StoreDetailScreen(
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = Color.Transparent,
                             unfocusedBorderColor = Color.Transparent,
+                            focusedContainerColor = Color.Transparent,
+                            unfocusedContainerColor = Color.Transparent,
                             cursorColor = MaterialTheme.colorScheme.primary,
                             focusedTextColor = MaterialTheme.colorScheme.onSurface,
                             unfocusedTextColor = MaterialTheme.colorScheme.onSurface
@@ -224,7 +232,8 @@ fun StoreDetailScreen(
                                 Text(
                                     category, 
                                     fontWeight = if (selectedCategory == category) FontWeight.Black else FontWeight.Medium,
-                                    fontSize = 14.sp
+                                    fontSize = 14.sp,
+                                    color = if (selectedCategory == category) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                                 ) 
                             }
                         )
@@ -271,8 +280,9 @@ fun StoreDetailScreen(
 fun ModernProductCard(product: Product, onAdd: () -> Unit) {
     Card(
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.5.dp),
+        border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.1f)),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column {
@@ -307,7 +317,7 @@ fun ModernProductCard(product: Product, onAdd: () -> Unit) {
                     style = MaterialTheme.typography.bodyMedium,
                     maxLines = 2,
                     minLines = 2,
-                    color = Color.DarkGray
+                    color = MaterialTheme.colorScheme.onSurface
                 )
                 
                 Spacer(modifier = Modifier.height(8.dp))
@@ -319,7 +329,7 @@ fun ModernProductCard(product: Product, onAdd: () -> Unit) {
                 ) {
                     Text(
                         "$${String.format(Locale.getDefault(), "%.2f", product.price)}",
-                        color = Color.Black, 
+                        color = MaterialTheme.colorScheme.primary, 
                         fontWeight = FontWeight.Black, 
                         fontSize = 18.sp
                     )
@@ -330,7 +340,7 @@ fun ModernProductCard(product: Product, onAdd: () -> Unit) {
                             .size(36.dp)
                             .background(MaterialTheme.colorScheme.secondary, CircleShape)
                     ) {
-                        Icon(Icons.Default.Add, null, tint = Color.White, modifier = Modifier.size(20.dp))
+                        Icon(Icons.Default.Add, null, tint = MaterialTheme.colorScheme.onSecondary, modifier = Modifier.size(20.dp))
                     }
                 }
             }
@@ -366,9 +376,9 @@ fun SkeletonProductItem() {
     )
 
     val shimmerColors = listOf(
-        Color.LightGray.copy(alpha = 0.6f),
-        Color.LightGray.copy(alpha = 0.2f),
-        Color.LightGray.copy(alpha = 0.6f),
+        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f),
+        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f),
+        MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f),
     )
 
     val brush = Brush.linearGradient(
@@ -377,7 +387,7 @@ fun SkeletonProductItem() {
         end = Offset(x = translateAnim, y = translateAnim)
     )
 
-    Column(modifier = Modifier.padding(12.dp).background(Color.White, RoundedCornerShape(16.dp))) {
+    Column(modifier = Modifier.padding(12.dp).background(MaterialTheme.colorScheme.surface, RoundedCornerShape(16.dp))) {
         Box(modifier = Modifier.fillMaxWidth().aspectRatio(1.2f).clip(RoundedCornerShape(12.dp)).background(brush))
         Spacer(modifier = Modifier.height(12.dp))
         Box(modifier = Modifier.fillMaxWidth(0.7f).height(16.dp).clip(RoundedCornerShape(4.dp)).background(brush))

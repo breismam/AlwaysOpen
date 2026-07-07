@@ -125,7 +125,12 @@ fun ProductManagementScreen(
                 )
             }
         ) { padding ->
-            Column(modifier = Modifier.padding(padding).fillMaxSize()) {
+            Column(
+                modifier = Modifier
+                    .padding(padding)
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.background)
+            ) {
                 // PORTADA DE LA TIENDA
                 Box(
                     modifier = Modifier

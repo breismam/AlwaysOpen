@@ -280,10 +280,10 @@ class MainActivity : ComponentActivity() {
                                 bottomBar = {
                                     Column {
                                         // AD BANNER Integration
-                                        AdBanner(modifier = Modifier.fillMaxWidth().background(Color.White))
+                                        AdBanner(modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface))
                                         
                                         NavigationBar(
-                                            containerColor = Color.White,
+                                            containerColor = MaterialTheme.colorScheme.surface,
                                             tonalElevation = 8.dp
                                         ) {
                                             val items = if (state.selectedRole == UserRole.SELLER) {

@@ -51,6 +51,7 @@ fun OrderHistoryScreen(
     }
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
                 title = { Text("Mis Pedidos", fontWeight = FontWeight.Bold) },
@@ -58,7 +59,12 @@ fun OrderHistoryScreen(
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
                     }
-                }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.background,
+                    titleContentColor = MaterialTheme.colorScheme.onBackground,
+                    navigationIconContentColor = MaterialTheme.colorScheme.onBackground
+                )
             )
         }
     ) { padding ->
@@ -74,13 +80,13 @@ fun OrderHistoryScreen(
                         Icons.Default.ShoppingBag,
                         contentDescription = null,
                         modifier = Modifier.size(64.dp),
-                        tint = Color.LightGray
+                        tint = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.2f)
                     )
                     Spacer(modifier = Modifier.height(16.dp))
                     Text(
                         "Aún no tienes pedidos",
                         style = MaterialTheme.typography.bodyLarge,
-                        color = Color.Gray
+                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f)
                     )
                 }
             }
@@ -89,7 +95,7 @@ fun OrderHistoryScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(padding)
-                    .background(Color(0xFFF8F9FA)),
+                    .background(MaterialTheme.colorScheme.background),
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
@@ -116,16 +122,16 @@ fun OrderCard(order: Order, onCancelOrder: (String) -> Unit, onConfirmOrder: (St
     val canCancel = order.status == "PENDING"
     val canConfirm = order.status == "SHIPPED"
     
-    // Calcular expiración del código (90 minutos desde que se generó)
     val currentTime = System.currentTimeMillis() / 1000
     val codeTime = if (order.codeGeneratedAt > 0) order.codeGeneratedAt else order.createdAt
-    val isCodeExpired = (currentTime - codeTime) > 5400 // 90 minutos en segundos
+    val isCodeExpired = (currentTime - codeTime) > 5400 
 
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        border = androidx.compose.foundation.BorderStroke(0.5.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.1f))
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -137,35 +143,35 @@ fun OrderCard(order: Order, onCancelOrder: (String) -> Unit, onConfirmOrder: (St
                     Text(
                         text = "Pedido #${order.id.takeLast(6).uppercase()}",
                         fontWeight = FontWeight.Bold,
-                        style = MaterialTheme.typography.titleMedium
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
                         text = dateStr,
                         style = MaterialTheme.typography.bodySmall,
-                        color = Color.Gray
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                     )
                 }
                 StatusBadge(order.status)
             }
 
-            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), thickness = 0.5.dp, color = Color.LightGray)
+            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), thickness = 0.5.dp, color = MaterialTheme.colorScheme.outline.copy(alpha = 0.1f))
 
             order.items.forEach { item ->
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text("${item.quantity}x ${item.name}", style = MaterialTheme.typography.bodyMedium)
-                    Text("$${item.price * item.quantity}", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                    Text("${item.quantity}x ${item.name}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
+                    Text("$${item.price * item.quantity}", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurface)
                 }
             }
 
-            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), thickness = 0.5.dp, color = Color.LightGray)
+            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), thickness = 0.5.dp, color = MaterialTheme.colorScheme.outline.copy(alpha = 0.1f))
 
-            // Mostrar código solo si el pedido fue aceptado por la tienda
             if (order.status != "DELIVERED" && order.status != "CANCELLED" && order.status != "PENDING" && order.securityCode.isNotEmpty()) {
                 SecurityCodeSection(order.securityCode, isCodeExpired)
-                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), thickness = 0.5.dp, color = Color.LightGray)
+                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), thickness = 0.5.dp, color = MaterialTheme.colorScheme.outline.copy(alpha = 0.1f))
             }
 
             Row(
@@ -174,22 +180,26 @@ fun OrderCard(order: Order, onCancelOrder: (String) -> Unit, onConfirmOrder: (St
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column {
-                    Text("Total", style = MaterialTheme.typography.bodySmall, color = Color.Gray)
+                    Text("Total", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
                     Text(
                         "$${order.total}",
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.ExtraBold,
-                        color = PrimaryRed
+                        color = MaterialTheme.colorScheme.primary
                     )
                 }
                 
-                Text(
-                    text = order.paymentMethod,
-                    style = MaterialTheme.typography.labelMedium,
-                    modifier = Modifier
-                        .background(Color(0xFFEEEEEE), RoundedCornerShape(4.dp))
-                        .padding(horizontal = 8.dp, vertical = 4.dp)
-                )
+                Surface(
+                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
+                    shape = RoundedCornerShape(4.dp)
+                ) {
+                    Text(
+                        text = order.paymentMethod,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                    )
+                }
             }
 
             if (canConfirm) {
@@ -217,9 +227,9 @@ fun OrderCard(order: Order, onCancelOrder: (String) -> Unit, onConfirmOrder: (St
                 Spacer(modifier = Modifier.height(12.dp))
                 Card(
                     modifier = Modifier.fillMaxWidth().clickable { onOpenRating() },
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF8E1)),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondary.copy(alpha = 0.1f)),
                     shape = RoundedCornerShape(12.dp),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFFFD54F).copy(alpha = 0.5f))
+                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.3f))
                 ) {
                     Row(
                         modifier = Modifier.padding(12.dp),
@@ -232,7 +242,7 @@ fun OrderCard(order: Order, onCancelOrder: (String) -> Unit, onConfirmOrder: (St
                             "¿Te gustó el servicio? Califica aquí ⭐",
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFF856404)
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                     }
                 }
@@ -244,8 +254,8 @@ fun OrderCard(order: Order, onCancelOrder: (String) -> Unit, onConfirmOrder: (St
                     onClick = { onCancelOrder(order.id) },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.Red),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, Color.Red.copy(alpha = 0.5f))
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.5f))
                 ) {
                     Text("Cancelar Pedido", fontWeight = FontWeight.Bold)
                 }
@@ -258,17 +268,20 @@ fun OrderCard(order: Order, onCancelOrder: (String) -> Unit, onConfirmOrder: (St
 fun RatingDialog(storeName: String, onDismiss: () -> Unit, onRate: (Boolean) -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
+        containerColor = MaterialTheme.colorScheme.surface,
+        titleContentColor = MaterialTheme.colorScheme.onSurface,
+        textContentColor = MaterialTheme.colorScheme.onSurface,
         title = { Text("¿Qué tal tu experiencia?", fontWeight = FontWeight.Bold) },
         text = { Text("Califica tu pedido en $storeName para ayudar a otros vecinos.") },
         confirmButton = {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clickable { onRate(true) }) {
                     Icon(Icons.Default.ThumbUp, null, tint = Color(0xFF4CAF50), modifier = Modifier.size(40.dp))
-                    Text("Me gustó", style = MaterialTheme.typography.labelSmall)
+                    Text("Me gustó", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurface)
                 }
                 Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clickable { onRate(false) }) {
                     Icon(Icons.Default.ThumbDown, null, tint = Color(0xFFF44336), modifier = Modifier.size(40.dp))
-                    Text("No me gustó", style = MaterialTheme.typography.labelSmall)
+                    Text("No me gustó", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurface)
                 }
             }
         },
@@ -280,8 +293,8 @@ fun RatingDialog(storeName: String, onDismiss: () -> Unit, onRate: (Boolean) -> 
 
 @Composable
 fun SecurityCodeSection(code: String, isExpired: Boolean) {
-    val bgColor = if (isExpired) Color.LightGray.copy(alpha = 0.2f) else Color(0xFFE3F2FD)
-    val textColor = if (isExpired) Color.Gray else Color(0xFF1976D2)
+    val bgColor = if (isExpired) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.05f) else MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f)
+    val textColor = if (isExpired) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f) else MaterialTheme.colorScheme.primary
 
     Column(
         modifier = Modifier
@@ -307,7 +320,7 @@ fun SecurityCodeSection(code: String, isExpired: Boolean) {
         Text(
             if (isExpired) "El tiempo de entrega ha expirado" else "Verifica este código con el mensajero antes de recibir",
             style = MaterialTheme.typography.labelSmall,
-            color = Color.Gray,
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
             textAlign = androidx.compose.ui.text.style.TextAlign.Center
         )
     }
