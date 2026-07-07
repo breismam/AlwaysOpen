@@ -56,6 +56,7 @@ fun SellerRegistrationScreen(
     }
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             CenterAlignedTopAppBar(
                 title = { Text("Mi Negocio", fontWeight = FontWeight.ExtraBold) },
@@ -63,7 +64,12 @@ fun SellerRegistrationScreen(
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
                     }
-                }
+                },
+                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.background,
+                    titleContentColor = MaterialTheme.colorScheme.onBackground,
+                    navigationIconContentColor = MaterialTheme.colorScheme.onBackground
+                )
             )
         }
     ) { padding ->
@@ -71,7 +77,6 @@ fun SellerRegistrationScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .background(Color.White)
                 .verticalScroll(rememberScrollState())
                 .padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -101,7 +106,6 @@ fun SellerRegistrationScreen(
                     .clickable { logoLauncher.launch("image/*") },
                 contentAlignment = Alignment.Center
             ) {
-                // NUEVO MOTOR DE VISUALIZACIÓN BASE64 (IGUAL QUE EN PRODUCTOS)
                 val bitmap = remember(state.storeLogoUrl) {
                     try {
                         val url = state.storeLogoUrl
@@ -145,7 +149,7 @@ fun SellerRegistrationScreen(
 
             // Info Section
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                Text("Información Básica", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+                Text("Información Básica", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onBackground)
                 
                 RegistrationTextField(
                     value = state.storeName,
@@ -162,7 +166,12 @@ fun SellerRegistrationScreen(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp),
                     minLines = 3,
-                    colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = MaterialTheme.colorScheme.primary)
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = MaterialTheme.colorScheme.primary,
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f),
+                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface
+                    )
                 )
 
                 // Category Selector
@@ -180,16 +189,22 @@ fun SellerRegistrationScreen(
                         trailingIcon = { if (!state.isStoreCreated) ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
                         modifier = Modifier.menuAnchor().fillMaxWidth(),
                         shape = RoundedCornerShape(16.dp),
-                        colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = MaterialTheme.colorScheme.primary)
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = MaterialTheme.colorScheme.primary,
+                            unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f),
+                            focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                            unfocusedTextColor = MaterialTheme.colorScheme.onSurface
+                        )
                     )
                     if (!state.isStoreCreated) {
                         ExposedDropdownMenu(
                             expanded = expanded,
-                            onDismissRequest = { expanded = false }
+                            onDismissRequest = { expanded = false },
+                            modifier = Modifier.background(MaterialTheme.colorScheme.surface)
                         ) {
                             categories.forEach { cat ->
                                 DropdownMenuItem(
-                                    text = { Text(cat) },
+                                    text = { Text(cat, color = MaterialTheme.colorScheme.onSurface) },
                                     onClick = {
                                         onUpdateField(null, cat, null, null, null, null, null, null)
                                         expanded = false
@@ -201,7 +216,7 @@ fun SellerRegistrationScreen(
                 }
                 
                 if (state.isStoreCreated) {
-                    Text("La categoría no se puede cambiar después de crear la tienda.", style = MaterialTheme.typography.labelSmall, color = Color.Gray)
+                    Text("La categoría no se puede cambiar después de crear la tienda.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f))
                 }
 
                 RegistrationTextField(
@@ -229,12 +244,13 @@ fun SellerRegistrationScreen(
 
             // Options Section
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                Text("Configuración", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+                Text("Configuración", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onBackground)
                 
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(20.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
+                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.1f))
                 ) {
                     Row(
                         modifier = Modifier.padding(16.dp).fillMaxWidth(),
@@ -245,8 +261,8 @@ fun SellerRegistrationScreen(
                             Icon(Icons.Default.AccessTime, null, tint = MaterialTheme.colorScheme.primary)
                             Spacer(modifier = Modifier.width(12.dp))
                             Column {
-                                Text("Servicio 24 Horas", fontWeight = FontWeight.Bold)
-                                Text("Aparece en la sección 'Abierto ahora'", style = MaterialTheme.typography.labelSmall)
+                                Text("Servicio 24 Horas", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                                Text("Aparece en la sección 'Abierto ahora'", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
                             }
                         }
                         Switch(
@@ -271,9 +287,9 @@ fun SellerRegistrationScreen(
                 enabled = state.storeName.isNotBlank() && state.storePhone.isNotBlank() && !state.isLoading
             ) {
                 if (state.isLoading) {
-                    CircularProgressIndicator(color = Color.White, modifier = Modifier.size(24.dp))
+                    CircularProgressIndicator(color = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(24.dp))
                 } else {
-                    Text(if (!state.isStoreCreated) "Abrir mi Tienda" else "Guardar Cambios", fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                    Text(if (!state.isStoreCreated) "Abrir mi Tienda" else "Guardar Cambios", fontWeight = FontWeight.Bold, fontSize = 18.sp, color = MaterialTheme.colorScheme.onPrimary)
                 }
             }
             
@@ -299,7 +315,12 @@ fun RegistrationTextField(
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
         singleLine = true,
         shape = RoundedCornerShape(16.dp),
-        colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = MaterialTheme.colorScheme.primary)
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedBorderColor = MaterialTheme.colorScheme.primary,
+            unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f),
+            focusedTextColor = MaterialTheme.colorScheme.onSurface,
+            unfocusedTextColor = MaterialTheme.colorScheme.onSurface
+        )
     )
 }
 

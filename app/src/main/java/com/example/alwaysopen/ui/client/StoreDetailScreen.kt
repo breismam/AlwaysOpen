@@ -73,12 +73,13 @@ fun StoreDetailScreen(
     }
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         floatingActionButton = {
             if (cart.isNotEmpty()) {
                 ExtendedFloatingActionButton(
                     onClick = onCartClick,
                     containerColor = MaterialTheme.colorScheme.secondary,
-                    contentColor = Color.White,
+                    contentColor = MaterialTheme.colorScheme.onSecondary,
                     shape = CircleShape,
                     modifier = Modifier.padding(16.dp)
                 ) {
@@ -89,7 +90,7 @@ fun StoreDetailScreen(
             }
         }
     ) { padding ->
-        Column(modifier = Modifier.fillMaxSize().padding(padding).background(Color(0xFFF8F9FA))) {
+        Column(modifier = Modifier.fillMaxSize().padding(padding)) {
             // Header with Large Image
             Box(modifier = Modifier.fillMaxWidth().height(200.dp)) {
                 val bitmap = remember(store.logoUrl) {
@@ -118,19 +119,19 @@ fun StoreDetailScreen(
                 
                 IconButton(
                     onClick = onBack, 
-                    modifier = Modifier.padding(16.dp).background(Color.White.copy(alpha = 0.9f), CircleShape)
+                    modifier = Modifier.padding(16.dp).background(MaterialTheme.colorScheme.surface.copy(alpha = 0.9f), CircleShape)
                 ) {
-                    Icon(Icons.Default.ArrowBack, "Volver", tint = Color.Black)
+                    Icon(Icons.Default.ArrowBack, "Volver", tint = MaterialTheme.colorScheme.onSurface)
                 }
 
                 IconButton(
                     onClick = onToggleFavorite,
-                    modifier = Modifier.align(Alignment.TopEnd).padding(16.dp).background(Color.White.copy(alpha = 0.9f), CircleShape)
+                    modifier = Modifier.align(Alignment.TopEnd).padding(16.dp).background(MaterialTheme.colorScheme.surface.copy(alpha = 0.9f), CircleShape)
                 ) {
                     Icon(
                         imageVector = if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
                         contentDescription = "Favorito",
-                        tint = if (isFavorite) Color.Red else Color.Black
+                        tint = if (isFavorite) Color.Red else MaterialTheme.colorScheme.onSurface
                     )
                 }
 
@@ -151,14 +152,14 @@ fun StoreDetailScreen(
                             modifier = Modifier.padding(start = 4.dp)
                         )
                     }
-                    Text(store.category, color = MaterialTheme.colorScheme.tertiary, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelLarge)
+                    Text(store.category, color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelLarge)
                 }
             }
 
             // Search Bar inside Store
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                color = Color.White,
+                color = MaterialTheme.colorScheme.surface,
                 shadowElevation = 1.dp
             ) {
                 OutlinedTextField(
@@ -167,19 +168,21 @@ fun StoreDetailScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp, vertical = 8.dp),
-                    placeholder = { Text("Buscar en esta tienda...", color = Color.Gray) },
+                    placeholder = { Text("Buscar en esta tienda...", color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)) },
                     leadingIcon = { Icon(Icons.Default.Search, null, tint = MaterialTheme.colorScheme.primary) },
                     trailingIcon = {
                         if (searchQuery.isNotEmpty()) {
                             IconButton(onClick = { searchQuery = "" }) {
-                                Icon(Icons.Default.Close, null, tint = Color.Gray)
+                                Icon(Icons.Default.Close, null, tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f))
                             }
                         }
                     },
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = MaterialTheme.colorScheme.primary,
-                        unfocusedBorderColor = Color.LightGray.copy(alpha = 0.5f),
-                        cursorColor = MaterialTheme.colorScheme.primary
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f),
+                        cursorColor = MaterialTheme.colorScheme.primary,
+                        focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                        unfocusedTextColor = MaterialTheme.colorScheme.onSurface
                     ),
                     shape = RoundedCornerShape(12.dp),
                     singleLine = true
@@ -190,7 +193,7 @@ fun StoreDetailScreen(
             if (categories.size > 1) {
                 ScrollableTabRow(
                     selectedTabIndex = categories.indexOf(selectedCategory),
-                    containerColor = Color.White,
+                    containerColor = MaterialTheme.colorScheme.surface,
                     contentColor = MaterialTheme.colorScheme.primary,
                     edgePadding = 16.dp,
                     indicator = { tabPositions ->
@@ -226,7 +229,7 @@ fun StoreDetailScreen(
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(
                             text = if (searchQuery.isNotBlank()) "No hay productos que coincidan con \"$searchQuery\"" else "No hay productos disponibles en esta categoría",
-                            color = Color.Gray,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
                             textAlign = TextAlign.Center,
                             modifier = Modifier.padding(24.dp)
                         )
@@ -252,6 +255,7 @@ fun StoreDetailScreen(
         }
     }
 }
+
 
 @Composable
 fun ModernProductCard(product: Product, onAdd: () -> Unit) {

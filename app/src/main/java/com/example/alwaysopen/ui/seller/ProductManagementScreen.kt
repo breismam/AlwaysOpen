@@ -49,6 +49,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
@@ -114,6 +115,7 @@ fun ProductManagementScreen(
 
     Box(modifier = Modifier.fillMaxSize()) {
         Scaffold(
+            containerColor = MaterialTheme.colorScheme.background,
             floatingActionButton = {
                 PillFAB(
                     onClick = { showAddDialog = true },
@@ -123,7 +125,7 @@ fun ProductManagementScreen(
                 )
             }
         ) { padding ->
-            Column(modifier = Modifier.padding(padding).fillMaxSize().background(Color(0xFFF8F9FA))) {
+            Column(modifier = Modifier.padding(padding).fillMaxSize()) {
                 // PORTADA DE LA TIENDA
                 Box(
                     modifier = Modifier
@@ -203,7 +205,7 @@ fun ProductManagementScreen(
                                     fontSize = 10.sp,
                                     fontWeight = FontWeight.Black,
                                     color = Color.White,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
                                 )
                             }
                         }
@@ -241,7 +243,7 @@ fun ProductManagementScreen(
                         title = "Pedidos",
                         value = state.orders.count { it.status != "DELIVERED" && it.status != "CANCELLED" }.toString(),
                         icon = Icons.Default.Receipt,
-                        color = if (state.orders.any { it.status == "PENDING" }) Color.Red else Color(0xFFFF9800),
+                        color = if (state.orders.any { it.status == "PENDING" }) Color.Red else MaterialTheme.colorScheme.secondary,
                         modifier = Modifier.weight(1f).clickable { onOrdersClick() }
                     )
                 }
@@ -253,10 +255,10 @@ fun ProductManagementScreen(
                 } else if (state.products.isEmpty()) {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Icon(Icons.Default.Inventory2, null, modifier = Modifier.size(80.dp), tint = Color.LightGray)
+                            Icon(Icons.Default.Inventory2, null, modifier = Modifier.size(80.dp), tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f))
                             Spacer(modifier = Modifier.height(16.dp))
-                            Text("Empieza a vender", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                            Text("Agrega tu primer producto", color = Color.Gray)
+                            Text("Empieza a vender", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                            Text("Agrega tu primer producto", color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
                         }
                     }
                 } else {
@@ -345,8 +347,9 @@ fun StatCard(
     Card(
         modifier = modifier,
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.1f))
     ) {
         Row(
             modifier = Modifier.padding(16.dp),
@@ -360,8 +363,8 @@ fun StatCard(
             }
             Spacer(modifier = Modifier.width(12.dp))
             Column {
-                Text(title, style = MaterialTheme.typography.labelSmall, color = Color.Gray)
-                Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text(title, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
+                Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
             }
         }
     }
@@ -405,8 +408,9 @@ fun ModernProductItem(
             .scale(scale)
             .clickable(interactionSource = interactionSource, indication = null) { onEdit() },
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.1f))
     ) {
         Row(
             modifier = Modifier
@@ -419,7 +423,7 @@ fun ModernProductItem(
                 modifier = Modifier
                     .size(85.dp)
                     .clip(RoundedCornerShape(12.dp))
-                    .background(com.example.alwaysopen.ui.theme.CardBackground)
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
             ) {
                 // MÉTODO DE RENDERIZADO BASADO EN MYAPPLICATION1112 (SOPORTE BASE64)
                 val bitmap = remember(product.imageUrl) {
@@ -477,13 +481,13 @@ fun ModernProductItem(
                         product.name,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        color = com.example.alwaysopen.ui.theme.DarkText,
+                        color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 1
                     )
                     Text(
                         if (product.stock < 5) "¡Quedan pocos!" else "En inventario",
                         style = MaterialTheme.typography.labelSmall,
-                        color = if (product.stock < 5) MaterialTheme.colorScheme.error else com.example.alwaysopen.ui.theme.NeutralGrey
+                        color = if (product.stock < 5) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                     )
                 }
                 
@@ -496,14 +500,15 @@ fun ModernProductItem(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Surface(
-                        color = com.example.alwaysopen.ui.theme.CardBackground,
+                        color = MaterialTheme.colorScheme.surfaceVariant,
                         shape = CircleShape
                     ) {
                         Text(
                             "x${product.stock}",
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
                             style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }

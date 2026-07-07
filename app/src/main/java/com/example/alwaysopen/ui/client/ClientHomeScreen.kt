@@ -103,7 +103,7 @@ fun ClientHomeScreen(
 
     Box(modifier = Modifier.fillMaxSize()) {
         Scaffold(
-            containerColor = Color.White,
+            containerColor = MaterialTheme.colorScheme.background,
             topBar = {
                 Column(modifier = Modifier.background(MaterialTheme.colorScheme.primary).padding(top = 16.dp)) {
                     OutlinedTextField(
@@ -115,21 +115,21 @@ fun ClientHomeScreen(
                             .onGloballyPositioned {
                                 searchBarRect = androidx.compose.ui.geometry.Rect(it.positionInRoot(), it.size.toSize())
                             },
-                        placeholder = { Text("Busca tiendas, productos o ciudad...", color = Color.White.copy(alpha = 0.7f)) },
-                        leadingIcon = { Icon(Icons.Default.Search, null, tint = Color.White) },
+                        placeholder = { Text("Busca tiendas, productos o ciudad...", color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.7f)) },
+                        leadingIcon = { Icon(Icons.Default.Search, null, tint = MaterialTheme.colorScheme.onPrimary) },
                         trailingIcon = {
                             if (searchQuery.isNotEmpty()) {
                                 IconButton(onClick = { searchQuery = "" }) {
-                                    Icon(Icons.Default.Close, null, tint = Color.White)
+                                    Icon(Icons.Default.Close, null, tint = MaterialTheme.colorScheme.onPrimary)
                                 }
                             }
                         },
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = Color.White,
-                            unfocusedBorderColor = Color.White.copy(alpha = 0.5f),
-                            cursorColor = Color.White,
-                            focusedTextColor = Color.White,
-                            unfocusedTextColor = Color.White
+                            focusedBorderColor = MaterialTheme.colorScheme.onPrimary,
+                            unfocusedBorderColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.5f),
+                            cursorColor = MaterialTheme.colorScheme.onPrimary,
+                            focusedTextColor = MaterialTheme.colorScheme.onPrimary,
+                            unfocusedTextColor = MaterialTheme.colorScheme.onPrimary
                         ),
                         shape = RoundedCornerShape(16.dp),
                         singleLine = true
@@ -190,7 +190,7 @@ fun ClientHomeScreen(
                         modifier = Modifier
                             .offset(y = if (searchQuery.isBlank()) (-20).dp else 0.dp)
                             .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
-                            .background(Color.White)
+                            .background(MaterialTheme.colorScheme.surface)
                             .padding(horizontal = 24.dp, vertical = 16.dp)
                     ) {
                         if (searchQuery.isBlank()) {
@@ -217,6 +217,7 @@ fun ClientHomeScreen(
                                 text = "Resultados para \"$searchQuery\"",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.padding(vertical = 8.dp)
                             )
                         } else {
@@ -253,9 +254,9 @@ fun ClientHomeScreen(
 
                 if (filteredStores.isEmpty()) {
                     item {
-                        Box(modifier = Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
+                        Box(modifier = Modifier.fillMaxWidth().padding(32.dp).background(MaterialTheme.colorScheme.background), contentAlignment = Alignment.Center) {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text("No encontramos tiendas con esos criterios.", color = Color.Gray, textAlign = TextAlign.Center)
+                                Text("No encontramos tiendas con esos criterios.", color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f), textAlign = TextAlign.Center)
                                 if (searchQuery.isNotBlank()) {
                                     TextButton(onClick = { searchQuery = "" }) {
                                         Text("Borrar búsqueda", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
@@ -322,7 +323,7 @@ fun FavoriteStoreCircle(store: Store, onClick: () -> Unit) {
                 .size(60.dp)
                 .clip(CircleShape)
                 .border(2.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.2f), CircleShape)
-                .background(Color.White),
+                .background(MaterialTheme.colorScheme.surface),
             contentAlignment = Alignment.Center
         ) {
             val bitmap = remember(store.logoUrl) {
@@ -356,6 +357,7 @@ fun FavoriteStoreCircle(store: Store, onClick: () -> Unit) {
             maxLines = 1,
             textAlign = TextAlign.Center,
             fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onBackground,
             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
         )
     }
@@ -364,9 +366,9 @@ fun FavoriteStoreCircle(store: Store, onClick: () -> Unit) {
 @Composable
 fun PaymentMethodChip(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Icon(icon, null, modifier = Modifier.size(14.dp), tint = Color.Gray)
+        Icon(icon, null, modifier = Modifier.size(14.dp), tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
         Spacer(modifier = Modifier.width(4.dp))
-        Text(label, style = MaterialTheme.typography.labelSmall, color = Color.Gray)
+        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
     }
 }
 
@@ -420,9 +422,9 @@ fun ModernStoreCard(store: Store, onClick: () -> Unit, modifier: Modifier = Modi
             .padding(horizontal = 24.dp, vertical = 8.dp)
             .clickable { onClick() },
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-        border = BorderStroke(0.5.dp, Color.LightGray.copy(alpha = 0.5f))
+        border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.2f))
     ) {
         Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             val bitmap = remember(store.logoUrl) {
@@ -463,7 +465,7 @@ fun ModernStoreCard(store: Store, onClick: () -> Unit, modifier: Modifier = Modi
             }
             Spacer(modifier = Modifier.width(16.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(store.name, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+                Text(store.name, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
                 
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Default.Star, null, tint = Color(0xFFFFB300), modifier = Modifier.size(14.dp))
@@ -471,25 +473,26 @@ fun ModernStoreCard(store: Store, onClick: () -> Unit, modifier: Modifier = Modi
                     Text(
                         text = String.format(Locale.getDefault(), "%.1f", store.rating),
                         style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
                         text = " (${store.likes + store.dislikes})",
                         style = MaterialTheme.typography.labelSmall,
-                        color = Color.Gray
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                     )
                 }
 
-                Text("${store.category} • ${store.city}", color = Color.Gray, style = MaterialTheme.typography.bodySmall)
+                Text("${store.category} • ${store.city}", color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f), style = MaterialTheme.typography.bodySmall)
                 if (store.address.isNotBlank()) {
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
-                        Icon(Icons.Default.LocationOn, null, modifier = Modifier.size(12.dp), tint = Color.LightGray)
+                        Icon(Icons.Default.LocationOn, null, modifier = Modifier.size(12.dp), tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f))
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text(store.address, color = Color.LightGray, style = MaterialTheme.typography.labelSmall)
+                        Text(store.address, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.4f), style = MaterialTheme.typography.labelSmall)
                     }
                 }
             }
-            Icon(Icons.Default.ChevronRight, null, tint = Color.LightGray)
+            Icon(Icons.Default.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f))
         }
     }
 }

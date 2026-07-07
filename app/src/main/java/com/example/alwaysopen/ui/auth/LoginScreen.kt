@@ -39,14 +39,7 @@ fun LoginScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(
-                brush = Brush.verticalGradient(
-                    colors = listOf(
-                        MaterialTheme.colorScheme.primaryContainer,
-                        MaterialTheme.colorScheme.surface
-                    )
-                )
-            )
+            .background(MaterialTheme.colorScheme.background)
     ) {
         Column(
             modifier = Modifier
@@ -83,7 +76,7 @@ fun LoginScreen(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 if (state.isLoading) {
-                    CircularProgressIndicator(modifier = Modifier.padding(16.dp))
+                    CircularProgressIndicator(modifier = Modifier.padding(16.dp), color = MaterialTheme.colorScheme.primary)
                 } else {
                     Button(
                         onClick = onSignInClick,
@@ -91,7 +84,11 @@ fun LoginScreen(
                             .fillMaxWidth()
                             .height(60.dp)
                             .clip(RoundedCornerShape(16.dp)),
-                        elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp)
+                        elevation = ButtonDefaults.buttonElevation(defaultElevation = 4.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary
+                        )
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
@@ -116,7 +113,7 @@ fun LoginScreen(
                         text = "Al continuar, aceptas nuestros Términos y Condiciones",
                         style = MaterialTheme.typography.labelMedium,
                         textAlign = TextAlign.Center,
-                        color = MaterialTheme.colorScheme.outline
+                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f)
                     )
                 }
             }

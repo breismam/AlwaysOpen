@@ -2,6 +2,7 @@ package com.example.alwaysopen.ui.client
 
 import androidx.compose.animation.*
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -68,6 +69,7 @@ fun CartScreen(
 
     Box(modifier = Modifier.fillMaxSize()) {
         Scaffold(
+            containerColor = MaterialTheme.colorScheme.background,
             topBar = {
                 TopAppBar(
                     title = { Text("Resumen de Pedido", fontWeight = FontWeight.ExtraBold) },
@@ -75,7 +77,12 @@ fun CartScreen(
                         IconButton(onClick = onBack) {
                             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
                         }
-                    }
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.background,
+                        titleContentColor = MaterialTheme.colorScheme.onBackground,
+                        navigationIconContentColor = MaterialTheme.colorScheme.onBackground
+                    )
                 )
             },
             bottomBar = {
@@ -83,8 +90,9 @@ fun CartScreen(
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
                         shadowElevation = 16.dp,
-                        color = Color.White,
-                        shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)
+                        color = MaterialTheme.colorScheme.surface,
+                        shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.1f))
                     ) {
                         Column(modifier = Modifier.padding(24.dp).navigationBarsPadding()) {
                             Row(
@@ -92,7 +100,7 @@ fun CartScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Text("Total a pagar", style = MaterialTheme.typography.titleMedium, color = Color.Gray)
+                                Text("Total a pagar", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
                                 Text("$${total}", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.primary)
                             }
                             Spacer(modifier = Modifier.height(20.dp))
@@ -112,7 +120,7 @@ fun CartScreen(
                                 shape = RoundedCornerShape(20.dp),
                                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary)
                             ) {
-                                Text("Confirmar Pedido", fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                                Text("Confirmar Pedido", fontWeight = FontWeight.Bold, fontSize = 18.sp, color = MaterialTheme.colorScheme.onSecondary)
                             }
                         }
                     }
@@ -138,13 +146,14 @@ fun CartScreen(
                             "No hay ningún producto en el carrito de compras",
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
-                            textAlign = TextAlign.Center
+                            textAlign = TextAlign.Center,
+                            color = MaterialTheme.colorScheme.onBackground
                         )
                         Spacer(modifier = Modifier.height(12.dp))
                         Text(
                             "¡Anímate a explorar nuestras tiendas y encontrar lo que necesitas hoy!",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = Color.Gray,
+                            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
                             textAlign = TextAlign.Center
                         )
                         Spacer(modifier = Modifier.height(32.dp))
@@ -164,7 +173,7 @@ fun CartScreen(
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     item {
-                        Text("Tus productos", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+                        Text("Tus productos", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onBackground)
                     }
 
                     items(cartItems) { item ->
@@ -182,23 +191,23 @@ fun CartScreen(
                             )
                             Spacer(modifier = Modifier.width(16.dp))
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(product.name, fontWeight = FontWeight.Bold)
+                                Text(product.name, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground)
                                 if (product.storeName != null) {
                                     Text("De: ${product.storeName}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                                 }
-                                Text("${qty} x $${product.price}", style = MaterialTheme.typography.bodySmall, color = Color.Gray)
+                                Text("${qty} x $${product.price}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f))
                             }
-                            Text("$${product.price * qty}", fontWeight = FontWeight.Bold)
+                            Text("$${product.price * qty}", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground)
                             IconButton(onClick = { onRemoveItem(product.id) }) {
-                                Icon(Icons.Default.Delete, null, tint = Color.LightGray)
+                                Icon(Icons.Default.Delete, null, tint = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.3f))
                             }
                         }
-                        HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), color = Color.Gray.copy(alpha = 0.1f))
+                        HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), color = MaterialTheme.colorScheme.outline.copy(alpha = 0.1f))
                     }
 
                     item {
                         Spacer(modifier = Modifier.height(8.dp))
-                        Text("Método de pago (Contraentrega)", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+                        Text("Método de pago (Contraentrega)", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onBackground)
                         Spacer(modifier = Modifier.height(12.dp))
                         
                         Column(modifier = Modifier.onGloballyPositioned {

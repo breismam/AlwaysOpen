@@ -53,14 +53,19 @@ fun ChatScreen(
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
                     }
-                }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.background,
+                    titleContentColor = MaterialTheme.colorScheme.onBackground,
+                    navigationIconContentColor = MaterialTheme.colorScheme.onBackground
+                )
             )
         },
         bottomBar = {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shadowElevation = 16.dp,
-                color = Color.White
+                color = MaterialTheme.colorScheme.surface
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp).navigationBarsPadding().imePadding(),
@@ -70,13 +75,15 @@ fun ChatScreen(
                         value = messageText,
                         onValueChange = { messageText = it },
                         modifier = Modifier.weight(1f),
-                        placeholder = { Text("Escribe un mensaje...") },
+                        placeholder = { Text("Escribe un mensaje...", color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)) },
                         shape = RoundedCornerShape(20.dp),
                         maxLines = 3,
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = PrimaryRed,
-                            unfocusedContainerColor = Color(0xFFF7F7F8),
-                            focusedContainerColor = Color.White
+                            focusedBorderColor = MaterialTheme.colorScheme.primary,
+                            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                            focusedContainerColor = MaterialTheme.colorScheme.surface,
+                            focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                            unfocusedTextColor = MaterialTheme.colorScheme.onSurface
                         )
                     )
                     Spacer(modifier = Modifier.width(12.dp))
@@ -88,8 +95,8 @@ fun ChatScreen(
                             }
                         },
                         colors = IconButtonDefaults.iconButtonColors(
-                            containerColor = PrimaryRed,
-                            contentColor = Color.White
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary
                         ),
                         modifier = Modifier.size(48.dp)
                     ) {
@@ -101,7 +108,7 @@ fun ChatScreen(
     ) { padding ->
         LazyColumn(
             state = listState,
-            modifier = Modifier.fillMaxSize().padding(padding).background(Color(0xFFF7F7F8)),
+            modifier = Modifier.fillMaxSize().padding(padding).background(MaterialTheme.colorScheme.background),
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
@@ -118,13 +125,13 @@ fun ChatScreen(
                 if (showDate) {
                     Box(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
                         Surface(
-                            color = Color.LightGray.copy(alpha = 0.3f),
+                            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.05f),
                             shape = RoundedCornerShape(12.dp)
                         ) {
                             Text(
                                 text = dateFormatter.format(date),
                                 style = MaterialTheme.typography.labelSmall,
-                                color = Color.Gray,
+                                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.4f),
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                             )
                         }
@@ -141,8 +148,8 @@ fun ChatScreen(
                     horizontalAlignment = if (isMe) Alignment.End else Alignment.Start
                 ) {
                     Surface(
-                        color = if (isMe) Color(0xFF0D3B66) else Color.White,
-                        contentColor = if (isMe) Color.White else Color.Black,
+                        color = if (isMe) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
+                        contentColor = if (isMe) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
                         shape = RoundedCornerShape(
                             topStart = 16.dp,
                             topEnd = 16.dp,
@@ -150,7 +157,7 @@ fun ChatScreen(
                             bottomEnd = if (isMe) 2.dp else 16.dp
                         ),
                         shadowElevation = 1.dp,
-                        border = if (!isMe) androidx.compose.foundation.BorderStroke(0.5.dp, Color.LightGray.copy(alpha = 0.5f)) else null
+                        border = if (!isMe) androidx.compose.foundation.BorderStroke(0.5.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.1f)) else null
                     ) {
                         Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
                             Text(
@@ -166,7 +173,7 @@ fun ChatScreen(
                                     text = timeStr,
                                     style = MaterialTheme.typography.labelSmall,
                                     fontSize = 10.sp,
-                                    color = if (isMe) Color.White.copy(alpha = 0.7f) else Color.Gray
+                                    color = if (isMe) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f) else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
                                 )
                                 if (isMe) {
                                     Spacer(modifier = Modifier.width(4.dp))
@@ -174,7 +181,7 @@ fun ChatScreen(
                                         imageVector = if (message.isRead) Icons.Default.DoneAll else Icons.Default.Check,
                                         contentDescription = null,
                                         modifier = Modifier.size(12.dp),
-                                        tint = if (message.isRead) Color(0xFF4FC3F7) else Color.White.copy(alpha = 0.7f)
+                                        tint = if (message.isRead) Color(0xFF4FC3F7) else MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.5f)
                                     )
                                 }
                             }

@@ -47,6 +47,7 @@ fun ChatListScreen(
 
     Box(modifier = Modifier.fillMaxSize()) {
         Scaffold(
+            containerColor = MaterialTheme.colorScheme.background,
             topBar = {
                 CenterAlignedTopAppBar(
                     title = { Text("Mensajes", fontWeight = FontWeight.ExtraBold) },
@@ -54,16 +55,21 @@ fun ChatListScreen(
                         IconButton(onClick = onBack) {
                             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
                         }
-                    }
+                    },
+                    colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.background,
+                        titleContentColor = MaterialTheme.colorScheme.onBackground,
+                        navigationIconContentColor = MaterialTheme.colorScheme.onBackground
+                    )
                 )
             }
         ) { padding ->
             if (recentChats.isEmpty()) {
                 Box(modifier = Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(Icons.Default.Person, null, modifier = Modifier.size(64.dp), tint = Color.LightGray)
+                        Icon(Icons.Default.Person, null, modifier = Modifier.size(64.dp), tint = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.2f))
                         Spacer(modifier = Modifier.height(16.dp))
-                        Text("No tienes conversaciones aún", color = Color.Gray, fontWeight = FontWeight.Bold)
+                        Text("No tienes conversaciones aún", color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f), fontWeight = FontWeight.Bold)
                     }
                 }
             } else {
@@ -124,9 +130,10 @@ fun ModernChatListItem(userId: String, userName: String, hasUnread: Boolean, las
             .clickable { onClick() },
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(
-            containerColor = if (hasUnread) Color(0xFFF0F7FF) else Color.White
+            containerColor = if (hasUnread) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f) else MaterialTheme.colorScheme.surface
         ),
-        elevation = CardDefaults.cardElevation(defaultElevation = if (hasUnread) 4.dp else 1.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = if (hasUnread) 4.dp else 1.dp),
+        border = androidx.compose.foundation.BorderStroke(0.5.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.1f))
     ) {
         Row(
             modifier = Modifier
@@ -139,14 +146,14 @@ fun ModernChatListItem(userId: String, userName: String, hasUnread: Boolean, las
                     .size(52.dp)
                     .clip(CircleShape)
                     .background(
-                        if (hasUnread) PrimaryRed.copy(alpha = 0.1f) else MaterialTheme.colorScheme.surfaceVariant
+                        if (hasUnread) MaterialTheme.colorScheme.primary.copy(alpha = 0.1f) else MaterialTheme.colorScheme.surfaceVariant
                     ),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     Icons.Default.Person, 
                     null, 
-                    tint = if (hasUnread) PrimaryRed else Color.Gray,
+                    tint = if (hasUnread) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(28.dp)
                 )
             }
@@ -159,12 +166,12 @@ fun ModernChatListItem(userId: String, userName: String, hasUnread: Boolean, las
                         text = userName, 
                         fontWeight = if (hasUnread) FontWeight.Black else FontWeight.Bold,
                         style = MaterialTheme.typography.titleMedium,
-                        color = if (hasUnread) Color(0xFF0D3B66) else Color.Unspecified
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     if (hasUnread) {
                         Spacer(modifier = Modifier.width(8.dp))
                         Surface(
-                            color = PrimaryRed,
+                            color = MaterialTheme.colorScheme.primary,
                             shape = CircleShape,
                             modifier = Modifier.size(8.dp)
                         ) {}
@@ -175,7 +182,7 @@ fun ModernChatListItem(userId: String, userName: String, hasUnread: Boolean, las
                     style = MaterialTheme.typography.bodyMedium,
                     maxLines = 1,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                    color = if (hasUnread) Color.Black else Color.Gray,
+                    color = if (hasUnread) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
                     fontWeight = if (hasUnread) FontWeight.SemiBold else FontWeight.Normal
                 )
             }
@@ -184,7 +191,7 @@ fun ModernChatListItem(userId: String, userName: String, hasUnread: Boolean, las
                 Icons.AutoMirrored.Filled.KeyboardArrowRight, 
                 null, 
                 modifier = Modifier.size(20.dp), 
-                tint = if (hasUnread) PrimaryRed else Color.LightGray
+                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)
             )
         }
     }

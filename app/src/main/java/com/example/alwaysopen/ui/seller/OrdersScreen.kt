@@ -24,6 +24,8 @@ import com.example.alwaysopen.ui.auth.SignInState
 import com.example.alwaysopen.ui.components.SpotlightTour
 import com.example.alwaysopen.ui.components.TourStep
 import com.example.alwaysopen.ui.theme.PrimaryRed
+import com.example.alwaysopen.ui.theme.SuccessGreen
+import com.example.alwaysopen.ui.theme.InfoBlue
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -42,6 +44,7 @@ fun OrdersScreen(
 
     Box(modifier = Modifier.fillMaxSize()) {
         Scaffold(
+            containerColor = MaterialTheme.colorScheme.background,
             topBar = {
                 TopAppBar(
                     title = { Text("Gestión de Pedidos", fontWeight = FontWeight.ExtraBold) },
@@ -49,11 +52,16 @@ fun OrdersScreen(
                         IconButton(onClick = onBack) {
                             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
                         }
-                    }
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.background,
+                        titleContentColor = MaterialTheme.colorScheme.onBackground,
+                        navigationIconContentColor = MaterialTheme.colorScheme.onBackground
+                    )
                 )
             }
         ) { padding ->
-            Column(modifier = Modifier.fillMaxSize().padding(padding).background(Color(0xFFF8F9FA))) {
+            Column(modifier = Modifier.fillMaxSize().padding(padding)) {
                 // Filter Tabs
                 ScrollableTabRow(
                     selectedTabIndex = when(filterStatus) {
@@ -64,7 +72,8 @@ fun OrdersScreen(
                         "DELIVERED" -> 4
                         else -> 0
                     },
-                    containerColor = Color.White,
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    contentColor = MaterialTheme.colorScheme.primary,
                     edgePadding = 16.dp,
                     divider = {},
                     modifier = Modifier.onGloballyPositioned {
@@ -75,7 +84,12 @@ fun OrdersScreen(
                         Tab(
                             selected = filterStatus == status,
                             onClick = { filterStatus = status },
-                            text = { Text(label) }
+                            text = { 
+                                Text(
+                                    label, 
+                                    color = if (filterStatus == status) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                                ) 
+                            }
                         )
                     }
                 }
@@ -84,7 +98,7 @@ fun OrdersScreen(
 
                 if (filteredOrders.isEmpty()) {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text("No hay pedidos en esta sección", color = Color.Gray)
+                        Text("No hay pedidos en esta sección", color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f))
                     }
                 } else {
                     LazyColumn(
@@ -133,39 +147,40 @@ fun OrderCard(order: Order, onUpdateStatus: (String, String) -> Unit, onChatClic
 
     Card(
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        border = androidx.compose.foundation.BorderStroke(0.5.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.1f))
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Column {
-                    Text(order.clientName, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
-                    Text(dateStr, style = MaterialTheme.typography.bodySmall, color = Color.Gray)
+                    Text(order.clientName, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp, color = MaterialTheme.colorScheme.onSurface)
+                    Text(dateStr, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
                 }
                 StatusChip(order.status)
             }
             
-            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.Gray.copy(alpha = 0.1f))
+            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = MaterialTheme.colorScheme.outline.copy(alpha = 0.1f))
             
             order.items.forEach { item ->
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text("${item.quantity}x ${item.name}", modifier = Modifier.weight(1f))
-                    Text("$${item.price * item.quantity}", fontWeight = FontWeight.Bold)
+                    Text("${item.quantity}x ${item.name}", modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface)
+                    Text("$${item.price * item.quantity}", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                 }
                 Spacer(modifier = Modifier.height(4.dp))
             }
             
-            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.Gray.copy(alpha = 0.1f))
+            HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = MaterialTheme.colorScheme.outline.copy(alpha = 0.1f))
 
             if (order.status != "DELIVERED" && order.status != "CANCELLED" && order.status != "PENDING" && order.securityCode.isNotEmpty()) {
                 SecurityCodeStoreSection(order.securityCode)
-                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.Gray.copy(alpha = 0.1f))
+                HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = MaterialTheme.colorScheme.outline.copy(alpha = 0.1f))
             }
 
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Column {
-                    Text("Total", style = MaterialTheme.typography.labelSmall, color = Color.Gray)
-                    Text("$${order.total}", fontWeight = FontWeight.Black, fontSize = 20.sp, color = PrimaryRed)
+                    Text("Total", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f))
+                    Text("$${order.total}", fontWeight = FontWeight.Black, fontSize = 20.sp, color = MaterialTheme.colorScheme.primary)
                 }
                 
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -176,14 +191,15 @@ fun OrderCard(order: Order, onUpdateStatus: (String, String) -> Unit, onChatClic
                                     onUpdateStatus(order.id, "ACCEPTED")
                                     onChatClick(order.clientId)
                                 },
-                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF4CAF50)),
+                                colors = ButtonDefaults.buttonColors(containerColor = SuccessGreen),
                                 shape = RoundedCornerShape(12.dp)
                             ) {
-                                Text("Aceptar", fontSize = 12.sp)
+                                Text("Aceptar", fontSize = 12.sp, color = Color.White)
                             }
                             OutlinedButton(
                                 onClick = { onUpdateStatus(order.id, "CANCELLED") },
-                                shape = RoundedCornerShape(12.dp)
+                                shape = RoundedCornerShape(12.dp),
+                                border = androidx.compose.foundation.BorderStroke(1.dp, Color.Red)
                             ) {
                                 Text("Rechazar", fontSize = 12.sp, color = Color.Red)
                             }
@@ -191,12 +207,12 @@ fun OrderCard(order: Order, onUpdateStatus: (String, String) -> Unit, onChatClic
                         "ACCEPTED" -> {
                             Button(
                                 onClick = { onUpdateStatus(order.id, "SHIPPED") },
-                                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2196F3)),
+                                colors = ButtonDefaults.buttonColors(containerColor = InfoBlue),
                                 shape = RoundedCornerShape(12.dp)
                             ) {
-                                Icon(Icons.Default.LocalShipping, null, modifier = Modifier.size(16.dp))
+                                Icon(Icons.Default.LocalShipping, null, modifier = Modifier.size(16.dp), tint = Color.White)
                                 Spacer(modifier = Modifier.width(4.dp))
-                                Text("Enviar", fontSize = 12.sp)
+                                Text("Enviar", fontSize = 12.sp, color = Color.White)
                             }
                         }
                         "SHIPPED" -> {
@@ -206,7 +222,7 @@ fun OrderCard(order: Order, onUpdateStatus: (String, String) -> Unit, onChatClic
                 }
             }
             
-            Text("Pago: ${order.paymentMethod}", style = MaterialTheme.typography.bodySmall, color = Color.Gray, modifier = Modifier.padding(top = 8.dp))
+            Text("Pago: ${order.paymentMethod}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f), modifier = Modifier.padding(top = 8.dp))
         }
     }
 }

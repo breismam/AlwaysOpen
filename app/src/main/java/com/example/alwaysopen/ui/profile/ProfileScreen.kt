@@ -7,6 +7,7 @@ import android.util.Base64
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -89,9 +90,14 @@ fun ProfileScreen(
 
     Box(modifier = Modifier.fillMaxSize()) {
         Scaffold(
+            containerColor = MaterialTheme.colorScheme.background,
             topBar = {
                 CenterAlignedTopAppBar(
-                    title = { Text("Mi Perfil", fontWeight = FontWeight.ExtraBold) }
+                    title = { Text("Mi Perfil", fontWeight = FontWeight.ExtraBold) },
+                    colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.background,
+                        titleContentColor = MaterialTheme.colorScheme.onBackground
+                    )
                 )
             }
         ) { padding ->
@@ -99,7 +105,6 @@ fun ProfileScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(padding)
-                    .background(Color(0xFFF8F9FA))
                     .verticalScroll(rememberScrollState())
                     .padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
@@ -114,13 +119,13 @@ fun ProfileScreen(
                             modifier = Modifier
                                 .fillMaxSize()
                                 .clip(CircleShape)
-                                .background(PrimaryRed),
+                                .background(MaterialTheme.colorScheme.primary),
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
                                 text = (state.userData?.username?.take(1) ?: "U").uppercase(),
                                 style = MaterialTheme.typography.displayMedium,
-                                color = Color.White,
+                                color = MaterialTheme.colorScheme.onPrimary,
                                 fontWeight = FontWeight.Black
                             )
                         }
@@ -152,24 +157,24 @@ fun ProfileScreen(
                             )
                         } else {
                             Box(
-                                modifier = Modifier.fillMaxSize().clip(CircleShape).background(PrimaryRed.copy(alpha = 0.1f)).clickable { launcher.launch("image/*") },
+                                modifier = Modifier.fillMaxSize().clip(CircleShape).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)).clickable { launcher.launch("image/*") },
                                 contentAlignment = Alignment.Center
                             ) {
                                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                     Text(
                                         text = (state.storeName.take(1).ifBlank { "T" }).uppercase(),
                                         style = MaterialTheme.typography.headlineLarge,
-                                        color = PrimaryRed,
+                                        color = MaterialTheme.colorScheme.primary,
                                         fontWeight = FontWeight.Bold
                                     )
-                                    Icon(Icons.Default.CameraAlt, null, tint = PrimaryRed.copy(alpha = 0.5f), modifier = Modifier.size(20.dp))
+                                    Icon(Icons.Default.CameraAlt, null, tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f), modifier = Modifier.size(20.dp))
                                 }
                             }
                         }
                         Box(
-                            modifier = Modifier.size(36.dp).align(Alignment.BottomEnd).clip(CircleShape).background(PrimaryRed).clickable { launcher.launch("image/*") },
+                            modifier = Modifier.size(36.dp).align(Alignment.BottomEnd).clip(CircleShape).background(MaterialTheme.colorScheme.primary).clickable { launcher.launch("image/*") },
                             contentAlignment = Alignment.Center
-                        ) { Icon(Icons.Default.Edit, null, tint = Color.White, modifier = Modifier.size(18.dp)) }
+                        ) { Icon(Icons.Default.Edit, null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(18.dp)) }
                     }
                 }
                 
@@ -178,13 +183,14 @@ fun ProfileScreen(
                 Text(
                     text = state.storeName.ifBlank { state.userData?.username ?: "Usuario" },
                     style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onBackground
                 )
                 
                 // BADGE VERSIÓN FREE
                 if (!AdConfig.IS_PRO_VERSION) {
                     Surface(
-                        color = Color.Gray,
+                        color = Color.Gray.copy(alpha = 0.8f),
                         shape = RoundedCornerShape(8.dp),
                         modifier = Modifier.padding(vertical = 6.dp)
                     ) {
@@ -201,12 +207,12 @@ fun ProfileScreen(
                 Text(
                     text = if (state.selectedRole == UserRole.SELLER) "Administrador de Tienda" else "Cliente AlwaysOpen",
                     style = MaterialTheme.typography.bodySmall,
-                    color = Color.Gray
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                 )
 
                 if (state.isLoading) {
                     Spacer(modifier = Modifier.height(8.dp))
-                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth().height(2.dp), color = PrimaryRed)
+                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth().height(2.dp), color = MaterialTheme.colorScheme.primary)
                 }
 
                 Spacer(modifier = Modifier.height(32.dp))
@@ -263,7 +269,7 @@ fun ProfileScreen(
                     title = "Cerrar Sesión",
                     icon = Icons.AutoMirrored.Filled.Logout,
                     onClick = onSignOut,
-                    color = PrimaryRed
+                    color = MaterialTheme.colorScheme.error
                 )
             }
         }
@@ -437,14 +443,15 @@ fun ProfileOptionItem(
     icon: ImageVector,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    color: Color = Color.DarkGray,
+    color: Color = MaterialTheme.colorScheme.onSurface,
     isLoading: Boolean = false
 ) {
     Card(
         modifier = modifier.fillMaxWidth().clickable(enabled = !isLoading) { onClick() },
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.5.dp)
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.5.dp),
+        border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.1f))
     ) {
         Row(
             modifier = Modifier.padding(16.dp),
@@ -454,9 +461,9 @@ fun ProfileOptionItem(
             Spacer(modifier = Modifier.width(16.dp))
             Text(title, color = color, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
             if (isLoading) {
-                CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp, color = PrimaryRed)
+                CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.primary)
             } else {
-                Icon(Icons.Default.ChevronRight, null, tint = Color.LightGray)
+                Icon(Icons.Default.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f))
             }
         }
     }
