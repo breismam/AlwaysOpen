@@ -13,6 +13,7 @@ object AdManager {
     private const val TAG = "AdManager"
 
     fun loadInterstitial(context: Context) {
+        if (AdConfig.IS_PRO_VERSION) return
         val adRequest = AdRequest.Builder().build()
         InterstitialAd.load(context, AdConfig.INTERSTITIAL_ID, adRequest, object : InterstitialAdLoadCallback() {
             override fun onAdFailedToLoad(adError: LoadAdError) {
@@ -28,6 +29,10 @@ object AdManager {
     }
 
     fun showInterstitial(activity: Activity, onAdClosed: () -> Unit) {
+        if (AdConfig.IS_PRO_VERSION) {
+            onAdClosed()
+            return
+        }
         if (mInterstitialAd != null) {
             mInterstitialAd?.fullScreenContentCallback = object : com.google.android.gms.ads.FullScreenContentCallback() {
                 override fun onAdDismissedFullScreenContent() {

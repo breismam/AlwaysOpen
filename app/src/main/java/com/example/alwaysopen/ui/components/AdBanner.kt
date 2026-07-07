@@ -13,6 +13,7 @@ import com.google.android.gms.ads.AdView
 
 @Composable
 fun AdBanner(modifier: Modifier = Modifier) {
+    if (AdConfig.IS_PRO_VERSION) return
     AndroidView(
         modifier = modifier
             .fillMaxWidth()

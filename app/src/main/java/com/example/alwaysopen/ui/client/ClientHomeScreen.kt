@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.example.alwaysopen.R
+import com.example.alwaysopen.util.AdConfig
 import java.util.Locale
 
 data class Store(
@@ -93,18 +94,20 @@ fun ClientHomeScreen(
                             color = Color.White.copy(alpha = 0.8f),
                             style = MaterialTheme.typography.bodyMedium
                         )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Surface(
-                            color = Color.Gray.copy(alpha = 0.8f),
-                            shape = RoundedCornerShape(4.dp)
-                        ) {
-                            Text(
-                                "VERSIÓN FREE",
-                                fontSize = 9.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = Color.White,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
-                            )
+                        if (!AdConfig.IS_PRO_VERSION) {
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Surface(
+                                color = Color.Gray.copy(alpha = 0.8f),
+                                shape = RoundedCornerShape(4.dp)
+                            ) {
+                                Text(
+                                    "VERSIÓN FREE",
+                                    fontSize = 9.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color.White,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                                )
+                            }
                         }
                     }
                 }

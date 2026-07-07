@@ -2,10 +2,16 @@ package com.example.alwaysopen.util
 
 object AdConfig {
     /**
+     * PRO VERSION FLAG
+     * Set to 'true' in this branch to disable all ads and badges.
+     */
+    const val IS_PRO_VERSION = true
+
+    /**
      * CAMBIA A 'false' SOLO CUANDO SUBAS LA APP A LA PLAY STORE.
      * Mientras programes, déjalo en 'true' para evitar baneos de Google.
      */
-    const val USE_TEST_ADS = false
+    const val USE_TEST_ADS = false 
 
     // IDS DE PRUEBA OFICIALES DE GOOGLE (Seguros para desarrollo)
     private const val TEST_BANNER_ID = "ca-app-pub-3940256099942544/6300978111"
@@ -24,3 +30,4 @@ object AdConfig {
     val INTERSTITIAL_ID: String
         get() = if (USE_TEST_ADS) TEST_INTERSTITIAL_ID else NEW_REAL_INTERSTITIAL_ID
 }
+
