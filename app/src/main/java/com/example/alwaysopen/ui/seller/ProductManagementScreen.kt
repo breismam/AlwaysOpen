@@ -55,6 +55,7 @@ import com.example.alwaysopen.ui.theme.AlwaysOpenTheme
 import com.example.alwaysopen.ui.theme.PrimaryRed
 import com.example.alwaysopen.ui.theme.AccentYellow
 import com.example.alwaysopen.util.AdManager
+import com.example.alwaysopen.util.AdConfig
 import com.example.alwaysopen.util.findActivity
 import android.app.Activity
 
@@ -115,18 +116,20 @@ fun ProductManagementScreen(
                             style = MaterialTheme.typography.labelMedium, 
                             color = com.example.alwaysopen.ui.theme.NeutralGrey
                         )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Surface(
-                            color = Color.Gray,
-                            shape = RoundedCornerShape(4.dp)
-                        ) {
-                            Text(
-                                "VERSIÓN FREE",
-                                fontSize = 8.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = Color.White,
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                            )
+                        if (!AdConfig.IS_PRO_VERSION) {
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Surface(
+                                color = Color.Gray,
+                                shape = RoundedCornerShape(8.dp)
+                            ) {
+                                Text(
+                                    "VERSIÓN FREE",
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.Black,
+                                    color = Color.White,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                                )
+                            }
                         }
                     }
                 },

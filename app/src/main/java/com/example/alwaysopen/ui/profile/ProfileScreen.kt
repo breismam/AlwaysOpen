@@ -38,6 +38,7 @@ import com.example.alwaysopen.R
 import com.example.alwaysopen.ui.auth.SignInState
 import com.example.alwaysopen.ui.auth.UserRole
 import com.example.alwaysopen.ui.theme.PrimaryRed
+import com.example.alwaysopen.util.AdConfig
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -171,18 +172,20 @@ fun ProfileScreen(
             )
             
             // BADGE VERSIÓN FREE
-            Surface(
-                color = Color.Gray,
-                shape = RoundedCornerShape(4.dp),
-                modifier = Modifier.padding(vertical = 4.dp)
-            ) {
-                Text(
-                    "VERSIÓN FREE",
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White,
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
-                )
+            if (!AdConfig.IS_PRO_VERSION) {
+                Surface(
+                    color = Color.Gray,
+                    shape = RoundedCornerShape(8.dp),
+                    modifier = Modifier.padding(vertical = 6.dp)
+                ) {
+                    Text(
+                        "VERSIÓN FREE",
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Black,
+                        color = Color.White,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
+                    )
+                }
             }
 
             Text(

@@ -2,6 +2,12 @@ package com.example.alwaysopen.util
 
 object AdConfig {
     /**
+     * PRO VERSION FLAG
+     * Set to 'true' to disable all ads and badges.
+     */
+    const val IS_PRO_VERSION = false
+
+    /**
      * CAMBIA A 'false' SOLO CUANDO SUBAS LA APP A LA PLAY STORE.
      * Mientras programes, déjalo en 'true' para evitar baneos de Google.
      */
