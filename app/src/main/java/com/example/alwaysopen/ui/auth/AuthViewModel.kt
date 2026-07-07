@@ -104,6 +104,7 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
                                 hasCompletedOrdersTour = ordersTour,
                                 hasCompletedProfileTour = profileTour
                             ) }
+                            performCloudCleanup()
                         }
                     } else {
                         _state.update { it.copy(
@@ -123,6 +124,50 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
                 }
             } catch (e: Exception) {
                 _state.update { it.copy(isLoading = false) }
+            }
+        }
+    }
+
+    private fun performCloudCleanup() {
+        val userId = _state.value.userData?.userId ?: return
+        val sevenDaysAgoSeconds = (System.currentTimeMillis() / 1000) - (7 * 24 * 60 * 60)
+        val threshold = com.google.firebase.Timestamp(sevenDaysAgoSeconds, 0)
+        
+        viewModelScope.launch {
+            try {
+                // 1. Limpiar chats antiguos donde el usuario participa
+                val oldMessages = db.collection("chats")
+                    .whereArrayContains("participants", userId)
+                    .whereLessThan("timestamp", threshold)
+                    .get().await()
+                
+                oldMessages.documents.forEach { it.reference.delete() }
+
+                // 2. Limpiar pedidos antiguos finalizados (entregados o cancelados)
+                val roleField = if (_state.value.selectedRole == UserRole.SELLER) "storeId" else "clientId"
+                val oldOrders = db.collection("orders")
+                    .whereEqualTo(roleField, userId)
+                    .whereLessThan("createdAt", threshold)
+                    .get().await()
+                
+                oldOrders.documents.forEach { doc ->
+                    val status = doc.getString("status") ?: ""
+                    if (status == "DELIVERED" || status == "CANCELLED") {
+                        doc.reference.delete()
+                    }
+                }
+                
+                // 3. Limpiar notificaciones antiguas
+                val oldNotifications = db.collection("notifications")
+                    .whereEqualTo("userId", userId)
+                    .whereLessThan("createdAt", threshold)
+                    .get().await()
+                
+                oldNotifications.documents.forEach { it.reference.delete() }
+
+                Log.d("AuthViewModel", "Limpieza de nube completada: Datos de más de 7 días eliminados.")
+            } catch (e: Exception) {
+                Log.e("AuthViewModel", "Error en limpieza de nube: ${e.message}")
             }
         }
     }
