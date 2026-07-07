@@ -114,6 +114,16 @@ class MainActivity : ComponentActivity() {
             }
             startActivity(intent)
         }
+        
+        // Xiaomi/Poco Specific guidance
+        val manufacturer = android.os.Build.MANUFACTURER.lowercase()
+        if (manufacturer.contains("xiaomi") || manufacturer.contains("poco")) {
+            android.widget.Toast.makeText(
+                this, 
+                "Xiaomi/Poco detectado: Activa 'Inicio Automático' y 'Sin Restricciones' en la info de la app para recibir pedidos.", 
+                android.widget.Toast.LENGTH_LONG
+            ).show()
+        }
 
         enableEdgeToEdge()
         setContent {

@@ -1,5 +1,6 @@
 package com.example.alwaysopen.util
 
+import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -30,6 +31,9 @@ class NotificationHelper(private val context: Context) {
                 NotificationManager.IMPORTANCE_HIGH
             ).apply {
                 description = "Notificaciones de nuevos pedidos y chats"
+                enableLights(true)
+                enableVibration(true)
+                lockscreenVisibility = Notification.VISIBILITY_PUBLIC
             }
 
             val serviceChannel = NotificationChannel(
@@ -38,6 +42,7 @@ class NotificationHelper(private val context: Context) {
                 NotificationManager.IMPORTANCE_LOW
             ).apply {
                 description = "Mantiene la aplicación atenta a tus ventas"
+                lockscreenVisibility = Notification.VISIBILITY_SECRET
             }
 
             notificationManager.createNotificationChannel(generalChannel)
@@ -55,10 +60,13 @@ class NotificationHelper(private val context: Context) {
         )
 
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setSmallIcon(R.drawable.alwaysopenlogo)
             .setContentTitle(title)
             .setContentText(message)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setCategory(NotificationCompat.CATEGORY_MESSAGE)
+            .setDefaults(NotificationCompat.DEFAULT_ALL)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setAutoCancel(true)
             .setContentIntent(pendingIntent)
             .build()

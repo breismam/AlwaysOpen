@@ -43,11 +43,16 @@ class OrderListenerService : Service() {
         if (userId != null) {
             startForegroundServiceNotification()
             
+            Log.d("OrderListenerService", "Starting listener for user: $userId with role: $role")
+            
             // Si el rol es desconocido, lo buscamos en Firestore
             if (role == null || role == "UNDEFINED") {
                 db.collection("users").document(userId).get().addOnSuccessListener { doc ->
                     val detectedRole = doc.getString("role") ?: "CLIENT"
+                    Log.d("OrderListenerService", "Role detected from Firestore: $detectedRole")
                     listenForNewContent(userId, detectedRole)
+                }.addOnFailureListener {
+                    Log.e("OrderListenerService", "Failed to detect role: ${it.message}")
                 }
             } else {
                 listenForNewContent(userId, role)
@@ -62,8 +67,9 @@ class OrderListenerService : Service() {
         val notification: Notification = NotificationCompat.Builder(this, NotificationHelper.SERVICE_CHANNEL_ID)
             .setContentTitle("AlwaysOpen está activo")
             .setContentText("Estamos atentos a tus nuevos pedidos y mensajes.")
-            .setSmallIcon(android.R.drawable.ic_menu_myplaces)
+            .setSmallIcon(com.example.alwaysopen.R.drawable.alwaysopenlogo)
             .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setOngoing(true)
             .build()
 
         startForeground(1, notification)
