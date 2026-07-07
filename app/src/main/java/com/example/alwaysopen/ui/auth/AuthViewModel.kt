@@ -482,6 +482,16 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             _state.update { it.copy(isUploading = true, signInError = null) }
             try {
+                // Verificar límite de 35 productos
+                val currentCount = _state.value.products.size
+                if (currentCount >= 35) {
+                    _state.update { it.copy(
+                        isUploading = false, 
+                        signInError = "Límite alcanzado: Máximo 35 productos por tienda." 
+                    ) }
+                    return@launch
+                }
+
                 var finalImageUrl = ""
                 if (imageUri != null) {
                     val base64 = processImageToBase64(imageUri)

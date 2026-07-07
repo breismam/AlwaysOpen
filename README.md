@@ -37,7 +37,7 @@ La plataforma opera bajo el modelo de **Portal de Contacto** (Directorio Tecnol�
 
 ## 🏗️ Estructura del Proyecto
 - `ui/auth`: Gestión de Login, Roles y Aceptación Legal.
-- `ui/seller`: Panel de Inventario (límite de 40 productos) y gestión de pedidos.
+- `ui/seller`: Panel de Inventario (límite de 35 productos) y gestión de pedidos.
 - `ui/client`: Home de exploración, Carrito multitienda e historial.
 - `util/ImageUtils`: Motor de compresión y procesamiento gráfico.
 

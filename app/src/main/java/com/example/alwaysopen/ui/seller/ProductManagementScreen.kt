@@ -330,7 +330,7 @@ fun ProductManagementScreen(
                     ),
                     TourStep(
                         title = "Crea tu Catálogo",
-                        description = "Usa este botón para subir tus productos. ¡Recuerda el límite de 40 artículos!",
+                        description = "Usa este botón para subir tus productos. ¡Recuerda el límite de 35 artículos!",
                         rect = fabRect,
                         shape = TourStep.TourShape.Circle
                     )
