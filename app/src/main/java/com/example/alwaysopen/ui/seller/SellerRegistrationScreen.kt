@@ -41,7 +41,7 @@ import com.example.alwaysopen.ui.theme.AccentYellow
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SellerRegistrationScreen(
-    onUpdateField: (String?, String?, String?, String?, String?, Boolean?, String?) -> Unit,
+    onUpdateField: (String?, String?, String?, String?, String?, String?, Boolean?, String?) -> Unit,
     onFinalize: () -> Unit,
     onBack: () -> Unit,
     state: SignInState
@@ -52,7 +52,7 @@ fun SellerRegistrationScreen(
     val logoLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
     ) { uri: Uri? ->
-        onUpdateField(null, null, null, null, null, null, uri?.toString())
+        onUpdateField(null, null, null, null, null, null, null, uri?.toString())
     }
 
     Scaffold(
@@ -149,14 +149,14 @@ fun SellerRegistrationScreen(
                 
                 RegistrationTextField(
                     value = state.storeName,
-                    onValueChange = { onUpdateField(it, null, null, null, null, null, null) },
+                    onValueChange = { onUpdateField(it, null, null, null, null, null, null, null) },
                     label = "Nombre de la Tienda",
                     icon = Icons.Default.Store
                 )
 
                 OutlinedTextField(
                     value = state.storeDescription,
-                    onValueChange = { onUpdateField(null, null, null, null, it, null, null) },
+                    onValueChange = { onUpdateField(null, null, null, null, null, it, null, null) },
                     label = { Text("Descripción del Negocio") },
                     leadingIcon = { Icon(Icons.Default.Description, null, tint = MaterialTheme.colorScheme.primary) },
                     modifier = Modifier.fillMaxWidth(),
@@ -191,7 +191,7 @@ fun SellerRegistrationScreen(
                                 DropdownMenuItem(
                                     text = { Text(cat) },
                                     onClick = {
-                                        onUpdateField(null, cat, null, null, null, null, null)
+                                        onUpdateField(null, cat, null, null, null, null, null, null)
                                         expanded = false
                                     }
                                 )
@@ -206,7 +206,7 @@ fun SellerRegistrationScreen(
 
                 RegistrationTextField(
                     value = state.storePhone,
-                    onValueChange = { onUpdateField(null, null, it, null, null, null, null) },
+                    onValueChange = { onUpdateField(null, null, it, null, null, null, null, null) },
                     label = "Número de WhatsApp",
                     icon = Icons.Default.Phone,
                     keyboardType = KeyboardType.Phone
@@ -214,9 +214,16 @@ fun SellerRegistrationScreen(
 
                 RegistrationTextField(
                     value = state.storeAddress,
-                    onValueChange = { onUpdateField(null, null, null, it, null, null, null) },
+                    onValueChange = { onUpdateField(null, null, null, it, null, null, null, null) },
                     label = "Dirección Física",
                     icon = Icons.Default.LocationOn
+                )
+
+                RegistrationTextField(
+                    value = state.storeCity,
+                    onValueChange = { onUpdateField(null, null, null, null, it, null, null, null) },
+                    label = "Ciudad / Sector",
+                    icon = Icons.Default.LocationCity
                 )
             }
 
@@ -244,7 +251,7 @@ fun SellerRegistrationScreen(
                         }
                         Switch(
                             checked = state.storeIsAlwaysOpen,
-                            onCheckedChange = { onUpdateField(null, null, null, null, null, it, null) },
+                            onCheckedChange = { onUpdateField(null, null, null, null, null, null, it, null) },
                             colors = SwitchDefaults.colors(
                                 checkedThumbColor = Color.White,
                                 checkedTrackColor = MaterialTheme.colorScheme.secondary
@@ -301,7 +308,7 @@ fun RegistrationTextField(
 fun SellerRegistrationPreview() {
     AlwaysOpenTheme {
         SellerRegistrationScreen(
-            onUpdateField = { _, _, _, _, _, _, _ -> },
+            onUpdateField = { _, _, _, _, _, _, _, _ -> },
             onFinalize = {},
             onBack = {},
             state = SignInState()

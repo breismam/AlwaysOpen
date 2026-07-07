@@ -253,11 +253,11 @@ class MainActivity : ComponentActivity() {
 
                         composable("seller_registration") {
                             SellerRegistrationScreen(
-                                onUpdateField = { name, cat, phone, addr, desc, open, logo ->
-                                    viewModel.updateStoreDraft(name, cat, phone, addr, desc, open, logo)
+                                onUpdateField = { name, cat, phone, addr, city, desc, open, logo ->
+                                    viewModel.updateStoreDraft(name, cat, phone, addr, city, desc, open, logo)
                                 },
                                 onFinalize = {
-                                    viewModel.saveStoreProfile(state.storeName, state.storeCategory, state.storePhone, state.storeAddress, state.storeDescription, state.storeIsAlwaysOpen, state.storeLogoUrl)
+                                    viewModel.saveStoreProfile(state.storeName, state.storeCategory, state.storePhone, state.storeAddress, state.storeCity, state.storeDescription, state.storeIsAlwaysOpen, state.storeLogoUrl)
                                 },
                                 onBack = { navController.popBackStack() },
                                 state = state

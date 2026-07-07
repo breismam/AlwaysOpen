@@ -101,6 +101,7 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
                         storeCategory = storeDoc.getString("category") ?: "",
                         storePhone = storeDoc.getString("phone") ?: "",
                         storeAddress = storeDoc.getString("address") ?: "",
+                        storeCity = storeDoc.getString("city") ?: "Bogotá",
                         storeDescription = storeDoc.getString("description") ?: "",
                         storeIsAlwaysOpen = storeDoc.getBoolean("isAlwaysOpen") ?: false,
                         storeLogoUrl = storeDoc.getString("logoUrl"),
@@ -109,6 +110,7 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
                             name = storeDoc.getString("name") ?: "",
                             category = storeDoc.getString("category") ?: "",
                             address = storeDoc.getString("address") ?: "",
+                            city = storeDoc.getString("city") ?: "Bogotá",
                             logoUrl = storeDoc.getString("logoUrl"),
                             isAlwaysOpen = storeDoc.getBoolean("isAlwaysOpen") ?: false,
                             phone = storeDoc.getString("phone") ?: ""
@@ -167,12 +169,13 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
 
     private var saveJob: Job? = null
 
-    fun updateStoreDraft(name: String? = null, category: String? = null, phone: String? = null, address: String? = null, description: String? = null, isAlwaysOpen: Boolean? = null, logoUrl: String? = null) {
+    fun updateStoreDraft(name: String? = null, category: String? = null, phone: String? = null, address: String? = null, city: String? = null, description: String? = null, isAlwaysOpen: Boolean? = null, logoUrl: String? = null) {
         _state.update { it.copy(
             storeName = name ?: it.storeName,
             storeCategory = category ?: it.storeCategory,
             storePhone = phone ?: it.storePhone,
             storeAddress = address ?: it.storeAddress,
+            storeCity = city ?: it.storeCity,
             storeDescription = description ?: it.storeDescription,
             storeIsAlwaysOpen = isAlwaysOpen ?: it.storeIsAlwaysOpen,
             storeLogoUrl = logoUrl ?: it.storeLogoUrl
@@ -201,6 +204,7 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
                     "category" to _state.value.storeCategory,
                     "phone" to _state.value.storePhone,
                     "address" to _state.value.storeAddress,
+                    "city" to _state.value.storeCity,
                     "description" to _state.value.storeDescription,
                     "isAlwaysOpen" to _state.value.storeIsAlwaysOpen,
                     "updatedAt" to com.google.firebase.Timestamp.now()
@@ -225,6 +229,7 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
                         name = doc.getString("name") ?: "",
                         category = doc.getString("category") ?: "",
                         address = doc.getString("address") ?: "",
+                        city = doc.getString("city") ?: "Bogotá",
                         logoUrl = doc.getString("logoUrl"),
                         isAlwaysOpen = doc.getBoolean("isAlwaysOpen") ?: false,
                         phone = doc.getString("phone") ?: "",
@@ -288,7 +293,7 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun saveStoreProfile(name: String, category: String, phone: String, address: String, description: String, isAlwaysOpen: Boolean, logoUri: String?) {
+    fun saveStoreProfile(name: String, category: String, phone: String, address: String, city: String, description: String, isAlwaysOpen: Boolean, logoUri: String?) {
         saveJob?.cancel()
         _state.update { it.copy(isLoading = true, signInError = null) }
         
@@ -312,6 +317,7 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
                     "category" to category,
                     "phone" to phone,
                     "address" to address,
+                    "city" to city,
                     "description" to description,
                     "isAlwaysOpen" to isAlwaysOpen,
                     "logoUrl" to (finalLogoUrl ?: ""),
@@ -319,7 +325,7 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
                 )
 
                 db.collection("stores").document(userId).set(storeData).await()
-                _state.update { it.copy(isStoreCreated = true, storeLogoUrl = finalLogoUrl, isLoading = false) }
+                _state.update { it.copy(isStoreCreated = true, storeLogoUrl = finalLogoUrl, storeCity = city, isLoading = false) }
                 fetchStores()
             } catch (e: Exception) {
                 _state.update { it.copy(isLoading = false, signInError = "Error Firestore: ${e.localizedMessage}") }
@@ -1011,6 +1017,7 @@ data class SignInState(
     val storeCategory: String = "",
     val storePhone: String = "",
     val storeAddress: String = "",
+    val storeCity: String = "Bogotá",
     val storeDescription: String = "",
     val storeIsAlwaysOpen: Boolean = false,
     val storeLogoUrl: String? = null,

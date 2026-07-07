@@ -37,6 +37,7 @@ data class Store(
     val name: String,
     val category: String,
     val address: String,
+    val city: String = "Bogotá",
     val logoUrl: String? = null,
     val isAlwaysOpen: Boolean = true,
     val phone: String = "",
@@ -59,9 +60,52 @@ fun ClientHomeScreen(
     onOrdersClick: () -> Unit
 ) {
     val activeOrdersCount = state.orders.count { it.status != "DELIVERED" && it.status != "CANCELLED" }
+    var searchQuery by remember { mutableStateOf("") }
+    
+    val filteredStores = remember(stores, searchQuery) {
+        if (searchQuery.isBlank()) {
+            stores
+        } else {
+            stores.filter { store ->
+                store.name.contains(searchQuery, ignoreCase = true) ||
+                store.category.contains(searchQuery, ignoreCase = true) ||
+                store.city.contains(searchQuery, ignoreCase = true)
+            }
+        }
+    }
 
     Scaffold(
-        containerColor = Color.White
+        containerColor = Color.White,
+        topBar = {
+            Column(modifier = Modifier.background(MaterialTheme.colorScheme.primary).padding(top = 16.dp)) {
+                OutlinedTextField(
+                    value = searchQuery,
+                    onValueChange = { searchQuery = it },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 24.dp, vertical = 8.dp),
+                    placeholder = { Text("Busca tiendas, productos o ciudad...", color = Color.White.copy(alpha = 0.7f)) },
+                    leadingIcon = { Icon(Icons.Default.Search, null, tint = Color.White) },
+                    trailingIcon = {
+                        if (searchQuery.isNotEmpty()) {
+                            IconButton(onClick = { searchQuery = "" }) {
+                                Icon(Icons.Default.Close, null, tint = Color.White)
+                            }
+                        }
+                    },
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = Color.White,
+                        unfocusedBorderColor = Color.White.copy(alpha = 0.5f),
+                        cursorColor = Color.White,
+                        focusedTextColor = Color.White,
+                        unfocusedTextColor = Color.White
+                    ),
+                    shape = RoundedCornerShape(16.dp),
+                    singleLine = true
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+            }
+        }
     ) { padding ->
         LazyColumn(
             modifier = Modifier
@@ -69,44 +113,41 @@ fun ClientHomeScreen(
                 .padding(padding)
         ) {
             item {
-                Box(modifier = Modifier.fillMaxWidth().height(300.dp)) {
-                    AsyncImage(
-                        model = "https://images.unsplash.com/photo-1513104890138-7c749659a591?q=80&w=2070&auto=format&fit=crop",
-                        contentDescription = null,
-                        modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.Crop
-                    )
-                    Box(modifier = Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.6f)))))
-                    
-                    Column(
-                        modifier = Modifier.align(Alignment.BottomStart).padding(24.dp),
-                        horizontalAlignment = Alignment.Start
-                    ) {
-                        Text(
-                            "Siempre Abierto\nPara Ti",
-                            color = Color.White,
-                            style = MaterialTheme.typography.headlineLarge,
-                            fontWeight = FontWeight.Black,
-                            lineHeight = 36.sp
+                if (searchQuery.isBlank()) {
+                    Box(modifier = Modifier.fillMaxWidth().height(200.dp)) {
+                        AsyncImage(
+                            model = "https://images.unsplash.com/photo-1513104890138-7c749659a591?q=80&w=2070&auto=format&fit=crop",
+                            contentDescription = null,
+                            modifier = Modifier.fillMaxSize(),
+                            contentScale = ContentScale.Crop
                         )
-                        Text(
-                            "Tus tiendas favoritas en un solo lugar",
-                            color = Color.White.copy(alpha = 0.8f),
-                            style = MaterialTheme.typography.bodyMedium
-                        )
-                        if (!AdConfig.IS_PRO_VERSION) {
-                            Spacer(modifier = Modifier.height(8.dp))
-                            Surface(
-                                color = Color.Gray.copy(alpha = 0.8f),
-                                shape = RoundedCornerShape(8.dp)
-                            ) {
-                                Text(
-                                    "VERSIÓN FREE",
-                                    fontSize = 10.sp,
-                                    fontWeight = FontWeight.Black,
-                                    color = Color.White,
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
-                                )
+                        Box(modifier = Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.6f)))))
+                        
+                        Column(
+                            modifier = Modifier.align(Alignment.BottomStart).padding(24.dp),
+                            horizontalAlignment = Alignment.Start
+                        ) {
+                            Text(
+                                "Siempre Abierto\nPara Ti",
+                                color = Color.White,
+                                style = MaterialTheme.typography.headlineSmall,
+                                fontWeight = FontWeight.Black,
+                                lineHeight = 28.sp
+                            )
+                            if (!AdConfig.IS_PRO_VERSION) {
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Surface(
+                                    color = Color.Gray.copy(alpha = 0.8f),
+                                    shape = RoundedCornerShape(8.dp)
+                                ) {
+                                    Text(
+                                        "VERSIÓN FREE",
+                                        fontSize = 10.sp,
+                                        fontWeight = FontWeight.Black,
+                                        color = Color.White,
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
+                                    )
+                                }
                             }
                         }
                     }
@@ -116,76 +157,71 @@ fun ClientHomeScreen(
             item {
                 Column(
                     modifier = Modifier
-                        .offset(y = (-20).dp)
+                        .offset(y = if (searchQuery.isBlank()) (-20).dp else 0.dp)
                         .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
                         .background(Color.White)
                         .padding(horizontal = 24.dp, vertical = 16.dp)
                 ) {
-                    val favoriteStores = stores.filter { state.favoriteStoreIds.contains(it.id) }
-                    if (favoriteStores.isNotEmpty()) {
-                        Text("Mis Favoritos", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.primary)
-                        Spacer(modifier = Modifier.height(12.dp))
-                        LazyRow(
-                            horizontalArrangement = Arrangement.spacedBy(16.dp),
-                            contentPadding = PaddingValues(bottom = 24.dp)
-                        ) {
-                            items(favoriteStores) { store ->
-                                FavoriteStoreCircle(store, onClick = { onStoreClick(store) })
+                    if (searchQuery.isBlank()) {
+                        val favoriteStores = stores.filter { state.favoriteStoreIds.contains(it.id) }
+                        if (favoriteStores.isNotEmpty()) {
+                            Text("Mis Favoritos", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black, color = MaterialTheme.colorScheme.primary)
+                            Spacer(modifier = Modifier.height(12.dp))
+                            LazyRow(
+                                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                                contentPadding = PaddingValues(bottom = 24.dp)
+                            ) {
+                                items(favoriteStores) { store ->
+                                    FavoriteStoreCircle(store, onClick = { onStoreClick(store) })
+                                }
                             }
                         }
                     }
 
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(20.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-                    ) {
-                        Column(modifier = Modifier.padding(16.dp)) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Default.Payments, null, tint = MaterialTheme.colorScheme.primary)
-                                Spacer(modifier = Modifier.width(12.dp))
-                                Text("Paga al recibir tu pedido", fontWeight = FontWeight.Bold)
-                            }
-                            Spacer(modifier = Modifier.height(8.dp))
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceEvenly
-                            ) {
-                                PaymentMethodChip("Efectivo", Icons.Default.Money)
-                                PaymentMethodChip("Nequi/Daviplata/Llave", Icons.Default.Smartphone)
-                                PaymentMethodChip("Datáfono", Icons.Default.CreditCard)
-                            }
+                    if (searchQuery.isNotBlank()) {
+                        Text(
+                            text = "Resultados para \"$searchQuery\"",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(vertical = 8.dp)
+                        )
+                    } else {
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            BrandActionButton(
+                                title = "A DOMICILIO",
+                                icon = Icons.Default.DeliveryDining,
+                                modifier = Modifier.weight(1f),
+                                onClick = {}
+                            )
+                            BrandActionButton(
+                                title = "MIS PEDIDOS",
+                                icon = Icons.Default.ReceiptLong,
+                                modifier = Modifier.weight(1f),
+                                onClick = onOrdersClick,
+                                badgeCount = activeOrdersCount
+                            )
                         }
                     }
 
                     Spacer(modifier = Modifier.height(24.dp))
-
-                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        BrandActionButton(
-                            title = "A DOMICILIO",
-                            icon = Icons.Default.DeliveryDining,
-                            modifier = Modifier.weight(1f),
-                            onClick = {}
-                        )
-                        BrandActionButton(
-                            title = "MIS PEDIDOS",
-                            icon = Icons.Default.ReceiptLong,
-                            modifier = Modifier.weight(1f),
-                            onClick = onOrdersClick,
-                            badgeCount = activeOrdersCount
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(32.dp))
                     
-                    Text("Explora Tiendas Cercanas", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-                    Spacer(modifier = Modifier.height(16.dp))
+                    if (searchQuery.isBlank()) {
+                        Text("Explora Tiendas Cercanas", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                        Spacer(modifier = Modifier.height(16.dp))
+                    }
                 }
             }
 
-            items(stores) { store ->
-                ModernStoreCard(store = store, onClick = { onStoreClick(store) })
+            if (filteredStores.isEmpty()) {
+                item {
+                    Box(modifier = Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
+                        Text("No encontramos tiendas con esos criterios.", color = Color.Gray, textAlign = TextAlign.Center)
+                    }
+                }
+            } else {
+                items(filteredStores) { store ->
+                    ModernStoreCard(store = store, onClick = { onStoreClick(store) })
+                }
             }
             
             item { Spacer(modifier = Modifier.height(32.dp)) }
@@ -362,7 +398,7 @@ fun ModernStoreCard(store: Store, onClick: () -> Unit) {
                     )
                 }
 
-                Text(store.category, color = Color.Gray, style = MaterialTheme.typography.bodySmall)
+                Text("${store.category} • ${store.city}", color = Color.Gray, style = MaterialTheme.typography.bodySmall)
                 if (store.address.isNotBlank()) {
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 4.dp)) {
                         Icon(Icons.Default.LocationOn, null, modifier = Modifier.size(12.dp), tint = Color.LightGray)
