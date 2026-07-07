@@ -59,9 +59,11 @@ class OrderListenerService : Service() {
                     if (e != null) return@addSnapshotListener
                     snapshot?.documentChanges?.forEach { dc ->
                         if (dc.type == DocumentChange.Type.ADDED) {
-                            val createdAt = dc.document.getLong("createdAt") ?: 0L
+                            val createdAtTs = dc.document.getTimestamp("createdAt")
+                            val createdAtMillis = createdAtTs?.toDate()?.time ?: 0L
+                            
                             // Solo notificar si se creó después de iniciar el servicio
-                            if (createdAt * 1000 > serviceStartTime - 5000) {
+                            if (createdAtMillis > serviceStartTime - 5000) {
                                 val clientName = dc.document.getString("clientName") ?: "un cliente"
                                 notificationHelper.showOrderNotification(
                                     "¡Nuevo Pedido! 🛍️",

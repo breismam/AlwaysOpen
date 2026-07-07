@@ -437,8 +437,18 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
                 )
 
                 db.collection("stores").document(userId).set(storeData).await()
-                _state.update { it.copy(isStoreCreated = true, storeLogoUrl = finalLogoUrl, storeCity = city, isLoading = false) }
+                
+                // Forzar actualización inmediata del estado local
+                _state.update { it.copy(
+                    isStoreCreated = true, 
+                    storeLogoUrl = finalLogoUrl, 
+                    storeCity = city,
+                    storeName = name,
+                    storeCategory = category,
+                    isLoading = false
+                ) }
                 fetchStores()
+                checkIfStoreExists(userId) // Recargar datos completos de la tienda recién creada
             } catch (e: Exception) {
                 _state.update { it.copy(isLoading = false, signInError = "Error Firestore: ${e.localizedMessage}") }
             }
