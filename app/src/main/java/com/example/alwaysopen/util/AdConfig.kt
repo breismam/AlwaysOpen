@@ -5,7 +5,7 @@ object AdConfig {
      * PRO VERSION FLAG
      * Set to 'true' to disable all ads and badges.
      */
-    const val IS_PRO_VERSION = false
+    const val IS_PRO_VERSION = true
 
     /**
      * CAMBIA A 'false' SOLO CUANDO SUBAS LA APP A LA PLAY STORE.
