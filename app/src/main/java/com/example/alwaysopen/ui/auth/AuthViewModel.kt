@@ -105,6 +105,7 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
                                 hasCompletedProfileTour = profileTour
                             ) }
                             performCloudCleanup()
+                            startBackgroundService()
                         }
                     } else {
                         _state.update { it.copy(
@@ -385,6 +386,7 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun signOut(googleAuthUiClient: com.example.alwaysopen.auth.GoogleAuthUiClient) {
+        stopBackgroundService()
         viewModelScope.launch {
             googleAuthUiClient.signOut()
             _state.update { SignInState() }
@@ -1086,7 +1088,27 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    private fun startBackgroundService() {
+        val userId = _state.value.userData?.userId ?: return
+        val role = _state.value.selectedRole.name
+        val intent = Intent(getApplication(), com.example.alwaysopen.service.OrderListenerService::class.java).apply {
+            putExtra("USER_ID", userId)
+            putExtra("ROLE", role)
+        }
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+            getApplication<Application>().startForegroundService(intent)
+        } else {
+            getApplication<Application>().startService(intent)
+        }
+    }
+
+    private fun stopBackgroundService() {
+        val intent = Intent(getApplication(), com.example.alwaysopen.service.OrderListenerService::class.java)
+        getApplication<Application>().stopService(intent)
+    }
+
     fun wipeAllDataForTesting() {
+        stopBackgroundService()
         viewModelScope.launch {
             _state.update { it.copy(isLoading = true) }
             try {
