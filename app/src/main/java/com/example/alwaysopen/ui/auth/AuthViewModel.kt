@@ -33,6 +33,27 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
     private val db by lazy { FirebaseFirestore.getInstance() }
     private val localDb = AppDatabase.getDatabase(application)
 
+    init {
+        checkExistingSession()
+    }
+
+    private fun checkExistingSession() {
+        val currentUser = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser
+        if (currentUser != null) {
+            val userData = UserData(
+                userId = currentUser.uid,
+                username = currentUser.displayName,
+                profilePictureUrl = currentUser.photoUrl?.toString()
+            )
+            _state.update { it.copy(
+                isSignInSuccessful = true,
+                userData = userData,
+                isLoading = true
+            ) }
+            checkExistingUserRole(currentUser.uid)
+        }
+    }
+
     fun onSignInClick() {
         _state.update { it.copy(isLoading = true, signInError = null) }
     }
