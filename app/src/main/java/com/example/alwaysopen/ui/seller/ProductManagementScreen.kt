@@ -38,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
@@ -101,47 +102,106 @@ fun ProductManagementScreen(
     }
 
     Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { 
-                    Column(modifier = Modifier.padding(start = 8.dp)) {
-                        Text(
-                            state.storeName.ifBlank { "Mi Inventario" }, 
-                            fontWeight = FontWeight.Black, 
-                            style = MaterialTheme.typography.titleLarge,
-                            color = com.example.alwaysopen.ui.theme.DarkText
-                        )
-                        Text(
-                            state.storeCategory, 
-                            style = MaterialTheme.typography.labelMedium, 
-                            color = com.example.alwaysopen.ui.theme.NeutralGrey
-                        )
-                        if (!AdConfig.IS_PRO_VERSION) {
-                            Spacer(modifier = Modifier.height(6.dp))
-                            Surface(
-                                color = Color.Gray,
-                                shape = RoundedCornerShape(8.dp)
-                            ) {
-                                Text(
-                                    "VERSIÓN FREE",
-                                    fontSize = 10.sp,
-                                    fontWeight = FontWeight.Black,
-                                    color = Color.White,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
-                                )
-                            }
-                        }
-                    }
-                },
-                actions = { },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = com.example.alwaysopen.ui.theme.BackgroundWhite)
-            )
-        },
         floatingActionButton = {
             PillFAB(onClick = { showAddDialog = true })
         }
     ) { padding ->
         Column(modifier = Modifier.padding(padding).fillMaxSize().background(Color(0xFFF8F9FA))) {
+            // PORTADA DE LA TIENDA
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(180.dp)
+                    .background(MaterialTheme.colorScheme.primary)
+            ) {
+                // Renderizado de Imagen de Portada (Base64 o URL)
+                val storeBitmap = remember(state.storeLogoUrl) {
+                    try {
+                        val url = state.storeLogoUrl
+                        if (url != null && url.startsWith("data:image")) {
+                            val base64Data = url.substringAfter(",")
+                            val bytes = Base64.decode(base64Data, Base64.DEFAULT)
+                            BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                        } else null
+                    } catch (e: Exception) { null }
+                }
+
+                if (storeBitmap != null) {
+                    Image(
+                        bitmap = storeBitmap.asImageBitmap(),
+                        contentDescription = null,
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Crop
+                    )
+                } else if (!state.storeLogoUrl.isNullOrBlank()) {
+                    AsyncImage(
+                        model = state.storeLogoUrl,
+                        contentDescription = null,
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Crop
+                    )
+                }
+                
+                // Overlay gradiente para legibilidad del texto
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(
+                            Brush.verticalGradient(
+                                colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.7f)),
+                                startY = 100f
+                            )
+                        )
+                )
+
+                // Texto e Información sobre la imagen
+                Column(
+                    modifier = Modifier
+                        .align(Alignment.BottomStart)
+                        .padding(20.dp)
+                ) {
+                    Text(
+                        state.storeName.ifBlank { "Mi Negocio" },
+                        fontWeight = FontWeight.Black,
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = Color.White
+                    )
+                    Text(
+                        state.storeCategory,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Color.White.copy(alpha = 0.8f)
+                    )
+                    
+                    if (!AdConfig.IS_PRO_VERSION) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Surface(
+                            color = Color.Gray.copy(alpha = 0.8f),
+                            shape = RoundedCornerShape(8.dp)
+                        ) {
+                            Text(
+                                "VERSIÓN FREE",
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Black,
+                                color = Color.White,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                            )
+                        }
+                    }
+                }
+                
+                // Botón de Cerrar Sesión en la esquina superior
+                IconButton(
+                    onClick = onSignOut,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(12.dp)
+                        .background(Color.Black.copy(alpha = 0.3f), CircleShape)
+                ) {
+                    Icon(Icons.AutoMirrored.Filled.Logout, null, tint = Color.White)
+                }
+            }
+
+            // Stats Row
             Row(
                 modifier = Modifier.fillMaxWidth().padding(16.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
