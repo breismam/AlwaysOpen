@@ -9,10 +9,23 @@
       "client_info": {
         "mobilesdk_app_id": "1:426383123894:android:a2e04ae19a63a051d70d17",
         "android_client_info": {
-          "package_name": "com.xiuaelectronics.alwaysopen"
+          "package_name": "com.example.alwaysopen"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "426383123894-h4n6jo69d9lo5u4lr40j76mdu6k26v1a.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.alwaysopen",
+            "certificate_hash": "71ed847035e8ea65e1c143fc9e5e544eea65b480"
+          }
+        },
+        {
+          "client_id": "426383123894-qe0k594aohhn86gcgqejqhprovveup84.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyAeVOlyLyiv1MDUiJ3e7_hMKjDXvWi83S8"
@@ -20,7 +33,41 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "426383123894-qe0k594aohhn86gcgqejqhprovveup84.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:426383123894:android:51abaeea36a1128ad70d17",
+        "android_client_info": {
+          "package_name": "com.xiuaelectronics.alwaysopen"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "426383123894-qe0k594aohhn86gcgqejqhprovveup84.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAeVOlyLyiv1MDUiJ3e7_hMKjDXvWi83S8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "426383123894-qe0k594aohhn86gcgqejqhprovveup84.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }
