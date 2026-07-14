@@ -1,5 +1,5 @@
 # Hardening and Obfuscation Rules
--keep class com.example.alwaysopen.data.** { *; }
+-keep class com.xiuaelectronics.alwaysopen.data.** { *; }
 -keepattributes Signature
 -keepattributes *Annotation*
 
@@ -13,3 +13,4 @@
 -keep public class * extends android.app.Service
 -keep public class * extends android.content.BroadcastReceiver
 -keep public class * extends android.content.ContentProvider
+

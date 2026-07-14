@@ -6,15 +6,15 @@ plugins {
 }
 
 android {
-    namespace = "com.example.alwaysopen"
+    namespace = "com.xiuaelectronics.alwaysopen"
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "com.example.alwaysopen"
+        applicationId = "com.xiuaelectronics.alwaysopen"
         minSdk = 28
         targetSdk = 36
         versionCode = 1
-        versionName = "1.0"
+        versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

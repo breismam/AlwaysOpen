@@ -1,4 +1,4 @@
-package com.example.alwaysopen
+package com.xiuaelectronics.alwaysopen
 
 import org.junit.Test
 
