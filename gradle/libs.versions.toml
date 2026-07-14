@@ -8,11 +8,11 @@ lifecycleRuntimeKtx = "2.11.0"
 activityCompose = "1.13.0"
 kotlin = "2.1.0"
 composeBom = "2024.12.01"
-firebaseBom = "33.7.0"
+firebaseBom = "34.16.0"
 googleMaps = "19.0.0"
 playServicesAuth = "21.2.0"
 coil = "2.7.0"
-googleServices = "4.4.2"
+googleServices = "4.5.0"
 navigationCompose = "2.8.5"
 room = "2.8.4"
 ksp = "2.1.0-1.0.29"
@@ -43,6 +43,7 @@ firebase-auth = { group = "com.google.firebase", name = "firebase-auth" }
 firebase-firestore = { group = "com.google.firebase", name = "firebase-firestore" }
 firebase-storage = { group = "com.google.firebase", name = "firebase-storage" }
 firebase-messaging = { group = "com.google.firebase", name = "firebase-messaging" }
+firebase-analytics = { group = "com.google.firebase", name = "firebase-analytics" }
 google-maps = { group = "com.google.android.gms", name = "play-services-maps", version.ref = "googleMaps" }
 play-services-auth = { group = "com.google.android.gms", name = "play-services-auth", version.ref = "playServicesAuth" }
 coil-compose = { group = "io.coil-kt", name = "coil-compose", version.ref = "coil" }
