@@ -2,6 +2,16 @@
 
 AlwaysOpen es una plataforma de e-commerce multi-rol diseñada específicamente para fortalecer el comercio local en Bogotá. Conecta a tenderos y clientes de barrio mediante un sistema de alta confianza, entregas seguras y una experiencia de usuario humanizada.
 
+## 📱 Capturas
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/login.png" width="240" alt="Inicio de sesión"/><br/><sub>Inicio de sesión con Google</sub></td>
+    <td align="center"><img src="docs/screenshots/tienda.png" width="240" alt="Panel de tienda"/><br/><sub>Panel del vendedor: inventario y pedidos</sub></td>
+    <td align="center"><img src="docs/screenshots/perfil.png" width="240" alt="Perfil de la tienda"/><br/><sub>Perfil de la tienda</sub></td>
+  </tr>
+</table>
+
 ## 🚀 Características Principales
 
 ### 📸 Sistema de Imágenes Blindado (Base64)
